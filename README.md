@@ -31,7 +31,7 @@ Ports used on the VM:
 | --- | --- |
 | Portal and API | `SIPP_API_PORT`, default 3000 |
 | SIP, per run | 15060 + slot (or the listening port you choose for a UAS run) |
-| RTP, per run | from 20000, 400 ports per slot |
+| RTP, per run | from 20000, 400 ports per slot; each call gets its own pair, reused in turn |
 | SIPp control, per run | 8900 + slot |
 
 Data (the database, run folders with SIPp's logs, uploaded media and a self-signed TLS certificate for TLS calls) is kept in the `sipp-harness-data` volume.

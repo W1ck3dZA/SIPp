@@ -1,5 +1,5 @@
 import type { Codec, Method, Role } from '../types.js';
-import { sdp } from './sdp.js';
+import { sdp, type MediaPort } from './sdp.js';
 
 /** What the compiler knows when it writes one message. */
 export type MessageContext = {
@@ -12,15 +12,17 @@ export type MessageContext = {
   answering?: Method;
   /** A SIP domain was set for the run, so From uses it rather than this side's address. */
   domain?: boolean;
+  mediaPort?: MediaPort;
 };
 
 const TAG_UAC = 'tag=[pid]SIPpTag00[call_number]';
 const TAG_UAS = 'tag=[pid]SIPpTag01[call_number]';
 
-function withBody(lines: string[], body: boolean, codec: Codec, extra: string[]): string[] {
+function withBody(lines: string[], body: boolean, ctx: MessageContext, extra: string[]): string[] {
   const out = [...lines, ...extra];
   if (!body) return [...out, 'Content-Length: 0'];
-  return [...out, 'Content-Type: application/sdp', 'Content-Length: [len]', '', ...sdp(codec)];
+  const sdpLines = sdp(ctx.codec, ctx.mediaPort);
+  return [...out, 'Content-Type: application/sdp', 'Content-Length: [len]', '', ...sdpLines];
 }
 
 const extraLines = (headers?: string) =>
@@ -76,7 +78,7 @@ export function request(
 ): string {
   const build = ctx.role === 'uac' ? uacRequest : uasRequest;
   const lines = build(method, ctx, Boolean(o.auth));
-  return withBody(lines, Boolean(o.sdp), ctx.codec, extraLines(o.headers)).join('\n');
+  return withBody(lines, Boolean(o.sdp), ctx, extraLines(o.headers)).join('\n');
 }
 
 export function response(
@@ -97,5 +99,5 @@ export function response(
     'Contact: <sip:[local_ip]:[local_port];transport=[transport]>',
     'User-Agent: sipp-harness',
   ];
-  return withBody(lines, Boolean(o.sdp), ctx.codec, extraLines(o.headers)).join('\n');
+  return withBody(lines, Boolean(o.sdp), ctx, extraLines(o.headers)).join('\n');
 }

@@ -127,4 +127,15 @@ describe('compile', () => {
     );
     expect(XMLValidator.validate(xml.replace(/<!DOCTYPE[^>]*>/, ''))).toBe(true);
   });
+
+  it('gives each call its own RTP port, unless the scenario plays a pcap', () => {
+    const invite: Step[] = [
+      { type: 'send_request', method: 'INVITE', sdp: true },
+      { type: 'expect_response', code: 200 },
+    ];
+    const wav = build('uac', [...invite, { type: 'play_audio', media: 'hello.wav' }]);
+    expect(wav).toContain('m=audio [rtpstream_audio_port] RTP/AVP 8 101');
+    const pcap = build('uac', [...invite, { type: 'play_audio', media: 'hello.pcap' }]);
+    expect(pcap).toContain('m=audio [media_port] RTP/AVP 8 101');
+  });
 });

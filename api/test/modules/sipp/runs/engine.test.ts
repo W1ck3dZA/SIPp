@@ -31,6 +31,7 @@ describe('SIPp command line', () => {
     expect(args[0]).toBe('10.0.0.1:5060');
     expect(args).toContain('-aa');
     expect(args).not.toContain('-i');
+    expect(args.join(' ')).toContain(`-mp ${PORTS.media} -max_rtp_port ${PORTS.media + 399}`);
   });
 
   it('tags Call-IDs with the run, so no two runs share one', () => {

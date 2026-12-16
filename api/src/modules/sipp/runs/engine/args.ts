@@ -15,6 +15,9 @@ export const FILES = {
   inject: 'inject.csv',
 } as const;
 
+/** RTP ports each run slot gets: SIPp hands each call its own pair from the block, and reuses them in turn. */
+export const MEDIA_BLOCK = 400;
+
 /** How the password appears in the command people see; SIPp itself gets the real one. */
 export const HIDDEN = '********';
 
@@ -42,6 +45,7 @@ function commonArgs(s: Settings, ports: Ports, o: EngineOptions): string[] {
       '-sf': FILES.scenario,
       '-t': TRANSPORT[s.transport],
       '-mp': ports.media,
+      '-max_rtp_port': ports.media + MEDIA_BLOCK - 1,
       '-cp': ports.control,
     }),
     ...pairs({ '-timeout': `${s.max_duration_s}s`, '-i': o.sipIp || undefined }),

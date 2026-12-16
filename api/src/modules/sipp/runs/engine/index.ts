@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { Run } from '../types.js';
-import { buildArgs, commandLine, type EngineOptions, type Ports } from './args.js';
+import { buildArgs, commandLine, MEDIA_BLOCK, type EngineOptions, type Ports } from './args.js';
 import { spawnRun, stopProcess, type ExitResult, type Live } from './process.js';
 
 export type { ExitResult } from './process.js';
@@ -20,7 +20,7 @@ export function createEngine(cfg: EngineConfig) {
   const dir = (id: string) => join(cfg.runsDir, id);
   const ports = (slot: number): Ports => ({
     sip: cfg.sipPortBase + slot,
-    media: cfg.mediaPortBase + slot * 400,
+    media: cfg.mediaPortBase + slot * MEDIA_BLOCK,
     control: cfg.controlPortBase + slot,
   });
 

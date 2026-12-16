@@ -2,6 +2,7 @@ import type { Codec, Method, Role, Step } from '../types.js';
 import { REASONS } from './reasons.js';
 import { request, response, type MessageContext } from './messages.js';
 import { chance, expectRequest, goTo, playAudio, type MediaFile } from './flow.js';
+import type { MediaPort } from './sdp.js';
 import { attrs, cdata, esc, messageCount } from './xml.js';
 
 export type { MediaFile } from './flow.js';
@@ -19,6 +20,7 @@ type State = {
   rtdDone: boolean;
   captures: boolean;
   domain: boolean;
+  mediaPort: MediaPort;
 };
 
 /** Turn a list of steps into a SIPp scenario. `media` resolves a media name to a file the run can read. */
@@ -31,6 +33,7 @@ export function compile(input: CompileInput, media: Media, o: CompileOptions = {
     rtdDone: false,
     captures: false,
     domain: Boolean(o.domain),
+    mediaPort: playsPcap(input.steps, media) ? '[media_port]' : '[rtpstream_audio_port]',
   };
   state.captures = input.role === 'uas' && input.steps.some((s) => s.type === 'send_request');
   const body = input.steps.map((step) => element(step, input, state, media)).join('\n\n');
@@ -43,6 +46,9 @@ export function compile(input: CompileInput, media: Media, o: CompileOptions = {
     '',
   ].join('\n');
 }
+
+const playsPcap = (steps: Step[], media: Media) =>
+  steps.some((s) => s.type === 'play_audio' && media(s.media).kind === 'pcap');
 
 function element(step: Step, input: CompileInput, s: State, media: Media): string {
   if (step.type === 'label') return `  <label id="${esc(step.id)}"/>`;
@@ -111,6 +117,7 @@ function context(input: CompileInput, s: State, branch: string): MessageContext 
     branch,
     answering: s.answering,
     domain: s.domain,
+    mediaPort: s.mediaPort,
   };
 }
 
