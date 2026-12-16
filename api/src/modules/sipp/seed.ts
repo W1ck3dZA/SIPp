@@ -13,16 +13,28 @@ type SeedDeps = {
 };
 
 /**
- * First start only: load the repo's media, the built-in templates, and the XML scenarios the team used before the
+ * First start: load the repo's media, the built-in templates, and the XML scenarios the team used before the
  * portal (scenarios/imported), with their /root/sipp paths turned into {{media:name}} placeholders.
+ * Later starts add only templates new in this release, once each, so one the team deleted stays deleted.
  */
 export async function seed(d: SeedDeps): Promise<void> {
   if (!d.seedDir || !existsSync(d.seedDir)) return;
   if (!d.media.list().length) await seedMedia(join(d.seedDir, 'media'), d.media);
-  if (d.scenarioRepo.count()) return;
-  for (const t of TEMPLATES)
+  const first = d.scenarioRepo.count() === 0;
+  seedTemplates(d, first);
+  if (first) seedImported(join(d.seedDir, 'scenarios', 'imported'), d.scenarios);
+}
+
+function seedTemplates(d: SeedDeps, first: boolean) {
+  // Installs from before the record was kept already had every template that has no `added` date.
+  const existing = new Set(d.scenarios.list().map((s) => s.name));
+  const before = TEMPLATES.filter((t) => !t.added).map((t) => t.name);
+  const done = new Set(d.scenarioRepo.seededTemplates() ?? (first ? [] : before));
+  for (const t of TEMPLATES.filter((t) => !done.has(t.name) && !existing.has(t.name)))
     tryCreate(() => d.scenarios.create({ ...t, mode: 'steps', codec: 'pcma', xml: '' }));
-  seedImported(join(d.seedDir, 'scenarios', 'imported'), d.scenarios);
+  // A template skipped for missing media is tried again on the next start.
+  const now = new Set(d.scenarios.list().map((s) => s.name));
+  d.scenarioRepo.markSeeded(TEMPLATES.map((t) => t.name).filter((n) => done.has(n) || now.has(n)));
 }
 
 function seedImported(dir: string, scenarios: ScenarioService) {

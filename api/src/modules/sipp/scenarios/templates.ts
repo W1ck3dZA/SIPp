@@ -1,6 +1,14 @@
+import { CARRIER_SIMULATOR } from './simulator.js';
 import type { Role, Step } from './types.js';
 
-export type Template = { name: string; role: Role; description: string; steps: Step[] };
+export type Template = {
+  name: string;
+  role: Role;
+  description: string;
+  steps: Step[];
+  /** When a template came after the first release: installs from before the seed record get only these. */
+  added?: string;
+};
 
 const ringing: Step[] = [
   { type: 'expect_response', code: 100, optional: true },
@@ -138,4 +146,5 @@ export const TEMPLATES: Template[] = [
       { type: 'expect_request', method: 'ACK' },
     ],
   },
+  CARRIER_SIMULATOR,
 ];

@@ -73,7 +73,7 @@ export function StepsEditor({ steps, onChange, error, media }: Props) {
         <button
           className="pb"
           type="button"
-          onClick={() => onChange([...steps, blank(type, media[0])])}
+          onClick={() => onChange([...steps, blank(type, media[0], labels[0])])}
           title={`Add a ${STEP_LABEL[type].toLowerCase()} step at the end`}
         >
           <Plus size={16} aria-hidden="true" /> Add

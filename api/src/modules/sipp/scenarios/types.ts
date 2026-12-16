@@ -28,9 +28,22 @@ export type Step =
     }
   | { type: 'send_response'; code: number; reason?: string; sdp?: boolean; headers?: string }
   | { type: 'expect_response'; code: number; optional?: boolean; next?: string }
-  | { type: 'expect_request'; method: Method; optional?: boolean; next?: string }
+  | {
+      type: 'expect_request';
+      method: Method;
+      optional?: boolean;
+      next?: string;
+      /** Wait this long (a random time up to max_wait_ms when set), then go to on_timeout; without it, the call fails. */
+      wait_ms?: number;
+      max_wait_ms?: number;
+      on_timeout?: string;
+    }
   | { type: 'pause'; ms: number; max_ms?: number }
-  | { type: 'play_audio'; media: string }
+  /** loop: play the file again and again until the call ends. */
+  | { type: 'play_audio'; media: string; loop?: boolean }
+  /** In this share of calls (0.1 to 100 percent), go to the label; otherwise carry on. */
+  | { type: 'chance'; percent: number; next: string }
+  | { type: 'go_to'; next: string }
   | { type: 'label'; id: string };
 
 export type StepType = Step['type'];

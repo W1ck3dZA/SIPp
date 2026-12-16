@@ -1,4 +1,4 @@
-import { all, one, run, type Db, type Row } from '../../../db/index.js';
+import { all, getMeta, one, run, setMeta, type Db, type Row } from '../../../db/index.js';
 import type { Scenario } from './types.js';
 
 const toScenario = (r: Row): Scenario => ({
@@ -12,6 +12,18 @@ const toScenario = (r: Row): Scenario => ({
   xml: String(r.xml),
   created: String(r.created),
   updated: String(r.updated),
+});
+
+const SEEDED = 'seeded_templates';
+
+/** Which built-in templates were already added once, kept in the meta table. */
+const seedRecord = (db: Db) => ({
+  /** undefined on an install from before the record was kept. */
+  seededTemplates(): string[] | undefined {
+    const v = getMeta(db, SEEDED);
+    return v === undefined ? undefined : (JSON.parse(v) as string[]);
+  },
+  markSeeded: (names: string[]) => setMeta(db, SEEDED, JSON.stringify(names)),
 });
 
 /** Scenarios in SQLite. Steps are stored as JSON; xml holds only hand-written XML. */
@@ -50,6 +62,7 @@ export function createScenarioRepository(db: Db) {
         s,
       ),
     remove: (id: string) => run(db, 'DELETE FROM scenarios WHERE id = ?', id),
+    ...seedRecord(db),
   };
 }
 

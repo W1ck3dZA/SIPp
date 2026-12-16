@@ -1,5 +1,6 @@
 import { REASONS } from '../../lib/reasons';
 import type { Step } from '../../lib/types';
+import { Chance, GoTo, Wait } from './StepFlow';
 import { Box, Check, Code, Headers, Jump, MethodSelect, type Ctx } from './StepParts';
 
 type Of<T extends Step['type']> = Extract<Step, { type: T }>;
@@ -21,6 +22,10 @@ export function StepFields(p: Ctx & { step: Step; onChange: (s: Step) => void })
       return <Pause {...p} step={s} />;
     case 'play_audio':
       return <PlayAudio {...p} step={s} />;
+    case 'chance':
+      return <Chance {...p} step={s} />;
+    case 'go_to':
+      return <GoTo {...p} step={s} />;
     case 'label':
       return <Label {...p} step={s} />;
   }
@@ -84,6 +89,7 @@ function ExpectRequest({ step, onChange, ...ctx }: P<'expect_request'>) {
       </Box>
       <Check label="Optional" on={step.optional} set={(v) => set({ optional: v || undefined })} />
       <Jump ctx={ctx} value={step.next} set={(next) => set({ next })} />
+      <Wait {...ctx} step={step} onChange={onChange} />
     </div>
   );
 }
@@ -144,6 +150,12 @@ function PlayAudio({ step, onChange, ...ctx }: P<'play_audio'>) {
           ))}
         </select>
       </Box>
+      <Check
+        label="Loop"
+        title="Play the audio again and again until the call ends"
+        on={step.loop}
+        set={(loop) => onChange({ ...step, loop: loop || undefined })}
+      />
     </div>
   );
 }

@@ -35,6 +35,50 @@ function pause(raw: Raw, at: string, add: Add): Step | undefined {
   return { type: 'pause', ms, max_ms: max };
 }
 
+const ms = (v: unknown) => (v === undefined || v === null || v === '' ? undefined : Number(v));
+const badMs = (v: number | undefined) =>
+  v !== undefined && (!Number.isInteger(v) || v < 1 || v > 3_600_000);
+const labelOf = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+
+function expectRequest(raw: Raw, at: string, add: Add): Step | undefined {
+  const m = method(raw, at, add);
+  const wait = ms(raw.wait_ms);
+  const max = ms(raw.max_wait_ms);
+  if (badMs(wait)) return void add(`${at}.wait_ms`, 'maximum', 'Use 1 to 3600000 milliseconds');
+  if (max !== undefined && (wait === undefined || badMs(max) || max < wait))
+    return void add(
+      `${at}.max_wait_ms`,
+      'minimum',
+      'The longest wait must be at least the shortest',
+    );
+  return (
+    m && {
+      type: 'expect_request',
+      method: m,
+      optional: flag(raw.optional),
+      next: nextOf(raw),
+      wait_ms: wait,
+      max_wait_ms: max,
+      on_timeout: wait === undefined ? undefined : labelOf(raw.on_timeout),
+    }
+  );
+}
+
+function chance(raw: Raw, at: string, add: Add): Step | undefined {
+  const percent = Math.round(Number(raw.percent) * 10) / 10;
+  if (!(percent >= 0.1 && percent <= 100))
+    return void add(`${at}.percent`, 'minimum', 'Use 0.1 to 100 percent');
+  const next = labelOf(raw.next);
+  if (!next) return void add(`${at}.next`, 'required', 'Choose the label to go to');
+  return { type: 'chance', percent, next };
+}
+
+function goTo(raw: Raw, at: string, add: Add): Step | undefined {
+  const next = labelOf(raw.next);
+  if (!next) return void add(`${at}.next`, 'required', 'Choose the label to go to');
+  return { type: 'go_to', next };
+}
+
 /** One reader per step type. Each reports problems as steps.<n>.<field> and drops unknown fields. */
 const READERS: Record<string, Reader> = {
   send_request(raw, at, add) {
@@ -50,12 +94,7 @@ const READERS: Record<string, Reader> = {
       }
     );
   },
-  expect_request(raw, at, add) {
-    const m = method(raw, at, add);
-    return (
-      m && { type: 'expect_request', method: m, optional: flag(raw.optional), next: nextOf(raw) }
-    );
-  },
+  expect_request: expectRequest,
   send_response(raw, at, add) {
     const c = responseCode(raw, at, add);
     return c === undefined
@@ -78,8 +117,10 @@ const READERS: Record<string, Reader> = {
   play_audio(raw, at, add) {
     if (typeof raw.media !== 'string' || !raw.media)
       return void add(`${at}.media`, 'required', 'Choose the audio to play');
-    return { type: 'play_audio', media: raw.media };
+    return { type: 'play_audio', media: raw.media, loop: flag(raw.loop) };
   },
+  chance,
+  go_to: goTo,
   label(raw, at, add) {
     if (typeof raw.id !== 'string' || !LABEL.test(raw.id))
       return void add(`${at}.id`, 'pattern', 'Use letters, numbers, - or _ (up to 32)');
@@ -102,24 +143,28 @@ export function readSteps(value: unknown, add: Add): Step[] {
     return [];
   }
   if (value.length > 200) add('steps', 'maxItems', 'Use at most 200 steps');
-  const steps = value
-    .map((raw, i) =>
-      raw && typeof raw === 'object'
-        ? readStep(raw as Raw, `steps.${i}`, add)
-        : void add(`steps.${i}`, 'type', 'Each step must be an object'),
-    )
-    .filter((s): s is Step => Boolean(s));
-  checkLabels(steps, add);
+  // Keep each step's position, so a later problem names the right step even when one before it was dropped.
+  const read = value.map((raw, i) =>
+    raw && typeof raw === 'object'
+      ? readStep(raw as Raw, `steps.${i}`, add)
+      : void add(`steps.${i}`, 'type', 'Each step must be an object'),
+  );
+  const steps = read.filter((s): s is Step => Boolean(s));
+  checkLabels(read, add);
   return steps;
 }
 
-function checkLabels(steps: Step[], add: Add) {
+function checkLabels(read: (Step | undefined)[], add: Add) {
+  const steps = read.filter((s): s is Step => Boolean(s));
   const labels = steps.flatMap((s) => (s.type === 'label' ? [s.id] : []));
   if (new Set(labels).size !== labels.length)
     add('steps', 'unique', 'Each label needs its own name');
-  steps.forEach((s, i) => {
+  read.forEach((s, i) => {
+    if (!s) return;
     if ('next' in s && s.next && !labels.includes(s.next))
       add(`steps.${i}.next`, 'not_found', `There is no label called ${s.next}`);
+    if ('on_timeout' in s && s.on_timeout && !labels.includes(s.on_timeout))
+      add(`steps.${i}.on_timeout`, 'not_found', `There is no label called ${s.on_timeout}`);
   });
   if (!steps.some((s) => s.type !== 'label')) add('steps', 'minItems', 'Add at least one step');
 }

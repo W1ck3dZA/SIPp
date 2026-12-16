@@ -1,9 +1,10 @@
 import type { Codec, Method, Role, Step } from '../types.js';
 import { REASONS } from './reasons.js';
 import { request, response, type MessageContext } from './messages.js';
-import { PAYLOAD } from './sdp.js';
+import { chance, expectRequest, goTo, playAudio, type MediaFile } from './flow.js';
+import { attrs, cdata, esc, messageCount } from './xml.js';
 
-export type MediaFile = { path: string; kind: 'wav' | 'pcap' };
+export type { MediaFile } from './flow.js';
 export type CompileInput = { name: string; role: Role; codec: Codec; steps: Step[] };
 /** Per run: with a SIP domain set, From carries it too; otherwise From is this side's own address. */
 export type CompileOptions = { domain?: boolean };
@@ -19,20 +20,6 @@ type State = {
   captures: boolean;
   domain: boolean;
 };
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const cdata = (text: string) =>
-  `    <![CDATA[\n\n${indent(text.replace(/]]>/g, ']] >'))}\n\n    ]]>`;
-const indent = (text: string) =>
-  text
-    .split('\n')
-    .map((l) => (l ? `      ${l}` : ''))
-    .join('\n');
-const attrs = (o: Record<string, string | number | boolean | undefined>) =>
-  Object.entries(o)
-    .filter(([, v]) => v !== undefined && v !== false)
-    .map(([k, v]) => ` ${k}="${esc(String(v))}"`)
-    .join('');
 
 /** Turn a list of steps into a SIPp scenario. `media` resolves a media name to a file the run can read. */
 export function compile(input: CompileInput, media: Media, o: CompileOptions = {}): string {
@@ -60,7 +47,7 @@ export function compile(input: CompileInput, media: Media, o: CompileOptions = {
 function element(step: Step, input: CompileInput, s: State, media: Media): string {
   if (step.type === 'label') return `  <label id="${esc(step.id)}"/>`;
   const out = build(step, input, s, media);
-  s.index += 1;
+  s.index += messageCount(out);
   return out;
 }
 
@@ -101,7 +88,9 @@ const BUILDERS: Builders = {
     step.max_ms && step.max_ms > step.ms
       ? `  <pause distribution="uniform" min="${step.ms}" max="${step.max_ms}"/>`
       : `  <pause milliseconds="${step.ms}"/>`,
-  play_audio: (step, input, _s, media) => playAudio(media(step.media), input.codec),
+  play_audio: (step, input, _s, media) => playAudio(media(step.media), input.codec, step.loop),
+  chance: (step, _input, s) => chance(step, s.index),
+  go_to: (step) => goTo(step),
 };
 
 function build(
@@ -146,29 +135,4 @@ function sendRequest(
   const ctx = { ...context(input, s, branch), cseq: nextCseq(step.method, s) };
   const retrans = step.method === 'ACK' ? undefined : 500;
   return `  <send${attrs({ retrans })}>\n${cdata(request(step.method, ctx, step))}\n  </send>`;
-}
-
-function expectRequest(step: Extract<Step, { type: 'expect_request' }>, s: State): string {
-  s.answering = step.method;
-  const head = `  <recv${attrs({ request: step.method, optional: step.optional, next: step.next })}`;
-  if (!(s.captures && step.method === 'INVITE')) return `${head}/>`;
-  const ereg = (header: string, regexp: string, to: string) =>
-    `      <ereg regexp="${esc(regexp)}" search_in="hdr" header="${header}" assign_to="${to}"/>`;
-  return [
-    `${head}>`,
-    '    <action>',
-    ereg('From:', '.*', 'remote_from'),
-    ereg('To:', '.*', 'local_to'),
-    ereg('Contact:', 'sip:[^>;]*', 'remote_contact'),
-    '    </action>',
-    '  </recv>',
-  ].join('\n');
-}
-
-function playAudio(file: MediaFile, codec: Codec): string {
-  const exec =
-    file.kind === 'wav'
-      ? `rtp_stream="${esc(file.path)},1,${PAYLOAD[codec]}"`
-      : `play_pcap_audio="${esc(file.path)}"`;
-  return `  <nop>\n    <action>\n      <exec ${exec}/>\n    </action>\n  </nop>`;
 }

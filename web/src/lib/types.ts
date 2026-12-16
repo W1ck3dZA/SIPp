@@ -24,9 +24,19 @@ export type Step =
     }
   | { type: 'send_response'; code: number; reason?: string; sdp?: boolean; headers?: string }
   | { type: 'expect_response'; code: number; optional?: boolean; next?: string }
-  | { type: 'expect_request'; method: Method; optional?: boolean; next?: string }
+  | {
+      type: 'expect_request';
+      method: Method;
+      optional?: boolean;
+      next?: string;
+      wait_ms?: number;
+      max_wait_ms?: number;
+      on_timeout?: string;
+    }
   | { type: 'pause'; ms: number; max_ms?: number }
-  | { type: 'play_audio'; media: string }
+  | { type: 'play_audio'; media: string; loop?: boolean }
+  | { type: 'chance'; percent: number; next: string }
+  | { type: 'go_to'; next: string }
   | { type: 'label'; id: string };
 export type StepType = Step['type'];
 

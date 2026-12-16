@@ -30,6 +30,18 @@ export function accountId(db: Db): string {
   return id;
 }
 
+/** A value kept in the meta table, or undefined when it was never set. */
+export function getMeta(db: Db, key: string): string | undefined {
+  const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as Row | undefined;
+  return row ? String(row.value) : undefined;
+}
+
+export function setMeta(db: Db, key: string, value: string): void {
+  db.prepare(
+    'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+  ).run(key, value);
+}
+
 export const all = (db: Db, sql: string, ...args: (string | number | null)[]) =>
   db.prepare(sql).all(...args) as Row[];
 
