@@ -94,7 +94,7 @@ function RunSections({ role, fields }: { role: 'uac' | 'uas'; fields: Fields }) 
   if (role === 'uas') {
     return (
       <>
-        <Sheet title="Answering" meta="SIPp listens on the lab machine's own address">
+        <Sheet title="Answering" meta="Ladder listens on this server's own address">
           <AnswerFields {...fields} />
         </Sheet>
         <Consequence role={role} form={fields.form} />

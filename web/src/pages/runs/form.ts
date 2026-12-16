@@ -57,7 +57,7 @@ export function fromRun(r: Run): RunForm {
       list_id: s.list_id ?? '',
       list_order: s.list_order ?? 'sequential',
       // A caller filled in by default or from the login is not something the person typed.
-      caller: caller === 'sipp' || caller === s.auth_user ? '' : caller,
+      caller: caller === 'sipp' || caller === 'ladder' || caller === s.auth_user ? '' : caller,
     };
     return { ...EMPTY, transport, target_host, number, ...text(nums), ...extras };
   }

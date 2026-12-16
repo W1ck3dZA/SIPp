@@ -15,8 +15,8 @@ export type MessageContext = {
   mediaPort?: MediaPort;
 };
 
-const TAG_UAC = 'tag=[pid]SIPpTag00[call_number]';
-const TAG_UAS = 'tag=[pid]SIPpTag01[call_number]';
+const TAG_UAC = 'tag=[pid]LadderTag00[call_number]';
+const TAG_UAS = 'tag=[pid]LadderTag01[call_number]';
 
 function withBody(lines: string[], body: boolean, ctx: MessageContext, extra: string[]): string[] {
   const out = [...lines, ...extra];

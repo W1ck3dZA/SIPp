@@ -8,7 +8,7 @@ const n = (v: number) => v.toLocaleString('en-GB');
 function made(run: RunDetail): Fig {
   const s = run.stats;
   const planned = run.settings.total_calls > 0 ? run.settings.total_calls : undefined;
-  const sub = planned ? `of ${n(planned)}` : s ? `${s.current} in progress` : 'Waiting for SIPp';
+  const sub = planned ? `of ${n(planned)}` : s ? `${s.current} in progress` : 'Starting';
   return {
     label: run.role === 'uas' ? 'Calls answered' : 'Calls made',
     value: s?.created ?? 0,

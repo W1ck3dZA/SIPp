@@ -53,7 +53,7 @@ describe('chance, go to and waits', () => {
     const xml = compile({ ...CARRIER_SIMULATOR, codec: 'pcma' }, media);
     const busy = xml.slice(xml.indexOf('<label id="busy"/>'));
     expect(busy).toMatch(/<send retrans="500">\s*<!\[CDATA\[\s*SIP\/2\.0 486 Busy Here/);
-    expect(busy).toContain('[last_To:];tag=[pid]SIPpTag01[call_number]');
+    expect(busy).toContain('[last_To:];tag=[pid]LadderTag01[call_number]');
   });
 });
 

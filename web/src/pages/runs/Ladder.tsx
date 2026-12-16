@@ -34,7 +34,7 @@ export function Ladder({ runId, callId }: { runId: string; callId: string }) {
           <span className="txt-mono sp-break">Call-ID {c.call_id}</span>
         </p>
         <div className="sp-ladder-sides" aria-hidden="true">
-          <span>SIPp</span>
+          <span>Ladder</span>
           <span>Far end</span>
         </div>
         <ol className="sp-msgs">
@@ -57,7 +57,7 @@ function Message({ m }: { m: SipMessage }) {
           <span className="sp-msg-t">+{m.offset_ms.toLocaleString('en-GB')} ms</span>
           <Icon size={18} aria-hidden="true" className="sp-msg-dir" />
           <span className="sp-msg-l txt-mono">{m.first_line}</span>
-          <span className="sr-only">{sent ? 'sent by SIPp' : 'received by SIPp'}</span>
+          <span className="sr-only">{sent ? 'sent by Ladder' : 'received by Ladder'}</span>
         </summary>
         <pre className="sp-pre txt-mono">{m.text}</pre>
       </details>

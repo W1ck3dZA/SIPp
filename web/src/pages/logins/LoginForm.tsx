@@ -43,7 +43,7 @@ export function LoginForm(p: { open: boolean; onClose: () => void; editing?: Cre
   return (
     <ModalForm
       title={title}
-      body="Runs use it to answer 401 and 407 challenges. The password is kept for SIPp and never shown again."
+      body="Runs use it to answer 401 and 407 challenges. The password is kept on the server and never shown again."
       open={p.open}
       onClose={p.onClose}
       onSubmit={() => save.mutate(v)}

@@ -147,7 +147,7 @@ describe('call quality from VoIPmonitor', () => {
     });
     const res = await me.send('GET', `runs/${id}/calls/${captured}/audio`);
     expect(res.status).toBe(503);
-    expect(res.body.message).toBe('voipmonitor unavailable');
+    expect(res.body.message).toBe('recorder unavailable');
   });
 
   it('never reads outside the spool for a Call-ID with a path in it', () => {

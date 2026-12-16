@@ -28,7 +28,7 @@ export function LoginsPage() {
       <div className="adm-bar">
         <p className="adm-lede sp-grow">
           Usernames and passwords for PBXs and carriers that challenge calls or registrations.
-          Passwords are kept for SIPp and shown only by their last characters.
+          Passwords are kept on the server and shown only by their last characters.
         </p>
         <button
           className="pb pb-go"

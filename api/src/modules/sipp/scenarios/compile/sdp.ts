@@ -14,7 +14,7 @@ export function sdp(codec: Codec, port: MediaPort = '[rtpstream_audio_port]'): s
   const pt = PAYLOAD[codec];
   return [
     'v=0',
-    'o=sipp 53655765 2353687637 IN IP[local_ip_type] [local_ip]',
+    'o=ladder 53655765 2353687637 IN IP[local_ip_type] [local_ip]',
     's=-',
     'c=IN IP[media_ip_type] [media_ip]',
     't=0 0',

@@ -55,10 +55,10 @@ export function stopProcess(entry: Live): void {
 
 /** Why a run failed, from SIPp's own last words. */
 function reason(runDir: string, spawnError?: Error): string {
-  if (spawnError) return `SIPp could not start: ${spawnError.message}`;
+  if (spawnError) return `The test engine could not start: ${spawnError.message}`;
   const lines = tail(join(runDir, FILES.output), 4096)
     .split('\n')
     .map((l) => l.replace(/^\S+\t\S+\t\S+: /, '').trim())
     .filter((l) => l && !/^[-=|+ ]+$/.test(l) && !l.startsWith("Use 'sipp -h'"));
-  return lines.slice(-3).join(' ').slice(0, 500) || 'SIPp ended with an error';
+  return lines.slice(-3).join(' ').slice(0, 500) || 'The test engine ended with an error';
 }

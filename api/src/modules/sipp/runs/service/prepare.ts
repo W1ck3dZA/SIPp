@@ -1,3 +1,4 @@
+import { DEFAULT_CALLER } from '../engine/args.js';
 import { ValidationError } from '../../../../core/api.js';
 import type { CredentialService } from '../../credentials/service.js';
 import type { ListService } from '../../lists/service.js';
@@ -33,7 +34,10 @@ function chosen(d: PrepareDeps, s: CallSettings) {
 /** Fill in the chosen login and list, keeping their names on the run, and default the caller. */
 export function prepare(d: PrepareDeps, s: CallSettings): Prepared {
   const { credential, list } = chosen(d, s);
-  const settings: CallSettings = { ...s, caller: s.caller || credential?.username || 'sipp' };
+  const settings: CallSettings = {
+    ...s,
+    caller: s.caller || credential?.username || DEFAULT_CALLER,
+  };
   if (credential)
     Object.assign(settings, { credential_name: credential.name, auth_user: credential.username });
   if (list)

@@ -18,6 +18,9 @@ export const FILES = {
 /** RTP ports each run slot gets: SIPp hands each call its own pair from the block, and reuses them in turn. */
 export const MEDIA_BLOCK = 400;
 
+/** The From user when a run sets no caller: the product's name, not the engine's. */
+export const DEFAULT_CALLER = 'ladder';
+
 /** How the password appears in the command people see; SIPp itself gets the real one. */
 export const HIDDEN = '********';
 
@@ -95,7 +98,7 @@ export function buildArgs(
     return [
       `${s.target_host}:${s.target_port}`,
       ...pairs({ '-s': s.number || undefined, '-p': ports.sip }),
-      ...['-key', 'caller', s.caller || 'sipp'],
+      ...['-key', 'caller', s.caller || DEFAULT_CALLER],
       ...callExtras(s, password),
       ...rateArgs(s.rate),
       ...pairs({ '-m': s.total_calls, '-l': s.max_concurrent }),
@@ -109,7 +112,7 @@ export function buildArgs(
   const listen = 'listen_port' in s ? s.listen_port : ports.sip;
   return [
     ...pairs({ '-p': listen, '-m': s.total_calls > 0 ? s.total_calls : undefined }),
-    ...['-key', 'caller', 'sipp'],
+    ...['-key', 'caller', DEFAULT_CALLER],
     // Answer a PBX's out-of-call OPTIONS pings (and INFO, NOTIFY, UPDATE) with 200, outside the calls.
     '-aa',
     ...commonArgs(s, ports, o),

@@ -17,7 +17,7 @@ export function LogsTab({ run }: { run: RunDetail }) {
     return <Loading error={logs.error} retry={() => void logs.refetch()} />;
   return (
     <div className="stack">
-      <Log title="Errors" text={logs.data.errors} empty="SIPp logged no errors." />
+      <Log title="Errors" text={logs.data.errors} empty="No errors logged." />
       <Log title="Output" text={logs.data.output} empty="No output yet." />
       <Log title="Scenario" text={logs.data.scenario} empty="No scenario file." />
     </div>

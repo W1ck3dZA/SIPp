@@ -41,13 +41,13 @@ export function RunQualityCard({ quality, calls }: { quality: RunQuality | null;
       <h3 className="dp-h">Call quality</h3>
       {quality.status === 'unavailable' ? (
         <p className="s sp-tight" role="status">
-          Could not read VoIPmonitor's database. Use Refresh to try again.
+          Could not read the call recordings. Use Refresh to try again.
         </p>
       ) : (
         <>
           <p className="s sp-tight">
-            VoIPmonitor recorded {quality.captured.toLocaleString('en-GB')} of{' '}
-            {calls.toLocaleString('en-GB')} calls. {ABOUT_MOS}
+            Recorded {quality.captured.toLocaleString('en-GB')} of {calls.toLocaleString('en-GB')}{' '}
+            calls. {ABOUT_MOS}
           </p>
           <dl className="kv sp-kv sp-kv-wide">
             <dt>Average MOS</dt>
@@ -87,12 +87,12 @@ export function CallQualityCard(p: { runId: string; callId: string; quality: Cal
       <h3 className="dp-h">Call quality</h3>
       {q.status === 'unavailable' && (
         <p className="s sp-tight" role="status">
-          Could not read VoIPmonitor's database. Use Refresh to try again.
+          Could not read the call recordings. Use Refresh to try again.
         </p>
       )}
       {q.status === 'not_captured' && (
         <p className="s sp-tight">
-          VoIPmonitor has no record of this call. It writes one a few seconds after the call ends,
+          There is no recording of this call. Recordings appear about a minute after a call ends,
           and only for calls that cross this server's network.
         </p>
       )}
@@ -132,9 +132,9 @@ function Captured({ runId, callId, q }: { runId: string; callId: string; q: Capt
 
 const fileError = (e: Error) =>
   e instanceof ApiFailure && e.status === 503
-    ? "Could not read VoIPmonitor's database. Try again in a moment."
+    ? 'Could not read the call recordings. Try again in a moment.'
     : e instanceof ApiFailure && e.status === 404
-      ? 'VoIPmonitor no longer has this file. It keeps recordings for 30 days.'
+      ? 'This file is no longer kept. Recordings are kept for 30 days.'
       : explain(e);
 
 /** The recording plays in the page once fetched; the pcap downloads. Both carry the token, so no plain links. */
@@ -180,7 +180,7 @@ function Files({ runId, callId, q }: { runId: string; callId: string; q: Capture
             onClick={() => pcap.mutate()}
             disabled={pcap.isPending}
             aria-label="Download pcap"
-            title="Download the call's SIP and RTP as one pcap, for Wireshark"
+            title="Download the call's SIP and RTP as one pcap, for a packet analyser"
           >
             <Download size={16} aria-hidden="true" /> {pcap.isPending ? 'Fetching' : 'Pcap'}
           </button>

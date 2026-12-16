@@ -45,7 +45,7 @@ describe('runs', () => {
       role: 'uac',
       slot: 0,
       user_name: 'admin',
-      settings: { target_port: 5060, rate: 1, caller: 'sipp' },
+      settings: { target_port: 5060, rate: 1, caller: 'ladder' },
     });
     expect(fake.live.get(res.body.data.id)?.xml).toContain('OPTIONS sip:');
   });

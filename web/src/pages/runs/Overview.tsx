@@ -12,7 +12,7 @@ export function Overview({ run }: { run: RunDetail }) {
       <Settings run={run} />
       <section className="dp-card">
         <h3 className="dp-h">Command</h3>
-        <p className="s sp-tight">Run from the run's own folder, where SIPp writes its logs.</p>
+        <p className="s sp-tight">Run from the run's own folder, where its logs are written.</p>
         <Command text={run.command} />
       </section>
     </div>

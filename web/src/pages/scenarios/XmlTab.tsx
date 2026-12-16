@@ -34,7 +34,8 @@ function Preview({ draft }: { draft: Draft }) {
     <section className="dp-card">
       <h3 className="dp-h">XML</h3>
       <p className="s sp-tight">
-        What SIPp runs. Audio shows as {'{{media:name}}'} and becomes the file's path for each run.
+        The scenario each call runs. Audio shows as {'{{media:name}}'} and becomes the file's path
+        for each run.
       </p>
       {failed && (
         <p className="err" role="alert">

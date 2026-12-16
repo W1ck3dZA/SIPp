@@ -68,7 +68,7 @@ export function CallTarget(p: Props) {
         name="caller"
         error={error}
         optional
-        hint="Shown as the calling number. Empty uses the login's username, or sipp"
+        hint="Shown as the calling number. Empty uses the login's username, or ladder"
       >
         <input
           className="txt"

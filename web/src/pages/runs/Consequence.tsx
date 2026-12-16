@@ -8,7 +8,7 @@ export function Consequence({ role, form }: { role: Role; form: RunForm }) {
     const forever = Number(form.answer_calls) === 0;
     return (
       <p className="note sp-consequence" role="status">
-        SIPp will answer calls on port {form.listen_port || '…'}{' '}
+        Ladder will answer calls on port {form.listen_port || '…'}{' '}
         {forever ? 'until you stop it' : `until it has answered ${form.answer_calls}`} or{' '}
         {form.max_duration_s || '…'} seconds pass. Point the system under test at this machine and
         that port.

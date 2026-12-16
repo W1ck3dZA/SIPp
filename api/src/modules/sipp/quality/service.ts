@@ -40,7 +40,7 @@ export function createQualityService(source: CdrSource, spool: string) {
     const from = new Date(Date.parse(run.created) - DAY);
     const to = new Date((run.ended ? Date.parse(run.ended) : Date.now()) + DAY);
     const found = await source.find(callIds, from, to).catch(() => {
-      throw new ApiError(503, 'voipmonitor unavailable');
+      throw new ApiError(503, 'recorder unavailable');
     });
     const map = new Map(found.map((r) => [r.call_id, r])); // ordered by time: the latest wins
     if (cache.size >= 200) cache.clear(); // short-lived: a page view's worth of lookups
