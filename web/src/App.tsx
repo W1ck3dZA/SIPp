@@ -1,6 +1,9 @@
-import { FileAudio, ListChecks, PlayCircle, Users } from 'lucide-react';
+import { FileAudio, KeyRound, ListChecks, PlayCircle, Rows3, Users } from 'lucide-react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AccountPage } from './pages/account/AccountPage';
+import { ListPage } from './pages/lists/ListPage';
+import { ListsPage } from './pages/lists/ListsPage';
+import { LoginsPage } from './pages/logins/LoginsPage';
 import { MediaPage } from './pages/media/MediaPage';
 import { NewRunPage } from './pages/runs/NewRunPage';
 import { RunPage } from './pages/runs/RunPage';
@@ -17,6 +20,8 @@ const TITLES: Record<string, string> = {
   '/runs/new': 'New run',
   '/scenarios': 'Scenarios',
   '/media': 'Media',
+  '/lists': 'Lists',
+  '/logins': 'Logins',
   '/team': 'Team',
   '/account': 'My account',
 };
@@ -31,7 +36,7 @@ const BRAND = (
 );
 
 /** Detail pages have ids in their paths, so they are named by section. */
-const DETAIL_TITLE: Record<string, string> = { runs: 'Run', scenarios: 'Scenario' };
+const DETAIL_TITLE: Record<string, string> = { runs: 'Run', scenarios: 'Scenario', lists: 'List' };
 
 function Signed() {
   const { me, isAdmin, signOut } = useSession();
@@ -40,6 +45,8 @@ function Signed() {
     { to: '/runs', label: 'Runs', icon: <PlayCircle aria-hidden="true" /> },
     { to: '/scenarios', label: 'Scenarios', icon: <ListChecks aria-hidden="true" /> },
     { to: '/media', label: 'Media', icon: <FileAudio aria-hidden="true" /> },
+    { to: '/lists', label: 'Lists', icon: <Rows3 aria-hidden="true" /> },
+    { to: '/logins', label: 'Logins', icon: <KeyRound aria-hidden="true" /> },
     ...(isAdmin ? [{ to: '/team', label: 'Team', icon: <Users aria-hidden="true" /> }] : []),
   ];
   return (
@@ -65,6 +72,9 @@ function Signed() {
         <Route path="scenarios" element={<ScenariosPage />} />
         <Route path="scenarios/:id" element={<ScenarioPage />} />
         <Route path="media" element={<MediaPage />} />
+        <Route path="lists" element={<ListsPage />} />
+        <Route path="lists/:id" element={<ListPage />} />
+        <Route path="logins" element={<LoginsPage />} />
         <Route path="team" element={isAdmin ? <TeamPage /> : <Navigate to="/runs" replace />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/runs" replace />} />

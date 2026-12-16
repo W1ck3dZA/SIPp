@@ -19,6 +19,7 @@ export type Step =
       method: Method;
       sdp?: boolean;
       same_transaction?: boolean;
+      auth?: boolean;
       headers?: string;
     }
   | { type: 'send_response'; code: number; reason?: string; sdp?: boolean; headers?: string }
@@ -57,6 +58,27 @@ export type Media = {
   created: string;
 };
 
+/** A SIP digest login; the password itself never comes back from the API. */
+export type Credential = {
+  id: string;
+  name: string;
+  username: string;
+  password_hint: string;
+  created: string;
+  updated: string;
+};
+
+/** A CSV list SIPp uses one row per call. */
+export type CallList = {
+  id: string;
+  name: string;
+  columns: string[];
+  row_count: number;
+  created: string;
+  updated: string;
+};
+export type ListDetail = CallList & { preview: string[][] };
+
 export type Transport = 'udp' | 'tcp' | 'tls';
 export type CallSettings = {
   transport: Transport;
@@ -68,7 +90,17 @@ export type CallSettings = {
   total_calls: number;
   max_concurrent: number;
   max_duration_s: number;
+  domain?: string;
+  credential_id?: string | null;
+  credential_name?: string;
+  auth_user?: string;
+  list_id?: string | null;
+  list_order?: ListOrder;
+  list_name?: string;
+  list_columns?: string[];
+  list_rows?: number;
 };
+export type ListOrder = 'sequential' | 'random';
 export type AnswerSettings = {
   transport: Transport;
   listen_port: number;

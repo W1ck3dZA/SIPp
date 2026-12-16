@@ -3,6 +3,7 @@ import type { MediaService } from '../media/service.js';
 import { checkMedia, present, runXml, shownXml, summary } from './render.js';
 import type { ScenarioRepository } from './repository.js';
 import { parseInput } from './schema.js';
+import type { CompileOptions } from './compile/index.js';
 import type { Codec, Scenario, ScenarioInput } from './types.js';
 
 /** Scenarios: stored as steps or XML. The XML shown always matches what a run would get. */
@@ -46,7 +47,7 @@ export function createScenarioService(repo: ScenarioRepository, media: MediaServ
     },
     /** Compile without saving, for the editor's live XML tab. */
     preview: (input: ScenarioInput) => (checkMedia(media, input), { xml: shownXml(input) }),
-    forRun: (s: Scenario, codec?: Codec) => runXml(media, s, codec),
+    forRun: (s: Scenario, o?: CompileOptions & { codec?: Codec }) => runXml(media, s, o),
   };
 }
 

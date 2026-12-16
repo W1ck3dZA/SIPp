@@ -24,6 +24,34 @@ describe('compile', () => {
     },
   );
 
+  it('keeps a 401 or 407 challenge and answers it with [authentication]', () => {
+    const t = TEMPLATES.find((x) => x.name === 'Call with digest auth')!;
+    const xml = compile({ ...t, codec: 'pcma' }, media);
+    expect(xml).toContain('<recv response="401" optional="true" next="challenged" auth="true"/>');
+    expect(xml).toContain('<recv response="407" auth="true"/>');
+    expect(xml.match(/\[authentication\]/g)).toHaveLength(1);
+    // The ACK for the challenge reuses the first INVITE's branch; the second INVITE takes CSeq 2.
+    expect(xml).toContain('branch=[branch-4]');
+    expect(xml).toContain('CSeq: 2 INVITE');
+  });
+
+  it('puts the SIP domain in From only when the run sets one', () => {
+    const steps: Step[] = [{ type: 'send_request', method: 'INVITE', sdp: true }];
+    const input = { name: 'T', role: 'uac' as const, codec: 'pcma' as const, steps };
+    expect(compile(input, media)).toContain('<sip:[caller]@[local_ip]:[local_port]>;tag=');
+    expect(compile(input, media, { domain: true })).toContain('<sip:[caller]@[domain]>;tag=');
+    expect(compile(input, media)).toContain('INVITE sip:[service]@[domain] SIP/2.0');
+  });
+
+  it('registers the caller at the domain', () => {
+    const xml = build('uac', [
+      { type: 'send_request', method: 'REGISTER', headers: 'Expires: 300' },
+    ]);
+    expect(xml).toContain('REGISTER sip:[domain] SIP/2.0');
+    expect(xml).toContain('To: <sip:[caller]@[domain]>');
+    expect(xml).toContain('Expires: 300');
+  });
+
   it('measures response time on the first 2xx to an INVITE only', () => {
     const xml = build('uac', [
       { type: 'send_request', method: 'INVITE', sdp: true },

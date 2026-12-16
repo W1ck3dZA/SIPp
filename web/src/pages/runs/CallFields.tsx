@@ -49,7 +49,12 @@ export function CallTarget(p: Props) {
         />
       </Field>
       <TransportField {...p} />
-      <Field label="Number to call" name="number" error={error}>
+      <Field
+        label="Number to call"
+        name="number"
+        error={error}
+        hint="Leave empty when a list gives each call its number"
+      >
         <input
           className="txt"
           inputMode="tel"
@@ -63,7 +68,7 @@ export function CallTarget(p: Props) {
         name="caller"
         error={error}
         optional
-        hint="Shown as the calling number. Empty sends sipp"
+        hint="Shown as the calling number. Empty uses the login's username, or sipp"
       >
         <input
           className="txt"

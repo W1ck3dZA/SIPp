@@ -12,7 +12,11 @@ export const FILES = {
   errors: 'errors.log',
   stats: 'stats.csv',
   output: 'output.log',
+  inject: 'inject.csv',
 } as const;
+
+/** How the password appears in the command people see; SIPp itself gets the real one. */
+export const HIDDEN = '********';
 
 export const isCall = (role: Run['role'], s: Settings): s is CallSettings =>
   role === 'uac' && 'target_host' in s;
@@ -52,18 +56,43 @@ function commonArgs(s: Settings, ports: Ports, o: EngineOptions): string[] {
   ];
 }
 
-/** The command line for one run. Every path is relative to the run's folder, which is SIPp's working directory. */
+/** The domain for [domain]: the one set, or the target as host:port (IPv6 in brackets). */
+const domainOf = (s: CallSettings) => {
+  const host =
+    s.target_host.includes(':') && !s.target_host.startsWith('[')
+      ? `[${s.target_host}]`
+      : s.target_host;
+  return s.domain || `${host}:${s.target_port}`;
+};
+
+/** The login, list and SIP domain of a calling run. */
+function callExtras(s: CallSettings, password = HIDDEN): string[] {
+  return [
+    ...['-key', 'domain', domainOf(s)],
+    ...(s.auth_user ? ['-au', s.auth_user, '-ap', password] : []),
+    // SIPp signs the digest for sip:<host:port> unless told otherwise; with a domain, sign for the domain.
+    ...pairs({ '-auth_uri': s.domain || undefined }),
+    ...pairs({ '-inf': s.list_id ? FILES.inject : undefined }),
+  ];
+}
+
+/**
+ * The command line for one run. Every path is relative to the run's folder, which is SIPp's working directory.
+ * Without a password the login's is shown hidden, for the command people see.
+ */
 export function buildArgs(
   run: Pick<Run, 'role' | 'settings'>,
   ports: Ports,
   o: EngineOptions,
+  password?: string,
 ): string[] {
   const s = run.settings;
   if (isCall(run.role, s)) {
     return [
       `${s.target_host}:${s.target_port}`,
-      ...pairs({ '-s': s.number, '-p': ports.sip }),
-      ...['-key', 'caller', s.caller],
+      ...pairs({ '-s': s.number || undefined, '-p': ports.sip }),
+      ...['-key', 'caller', s.caller || 'sipp'],
+      ...callExtras(s, password),
       ...rateArgs(s.rate),
       ...pairs({ '-m': s.total_calls, '-l': s.max_concurrent }),
       '-aa',

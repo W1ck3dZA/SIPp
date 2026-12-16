@@ -4,6 +4,9 @@ SIPp with a web portal for building and running SIP test calls from a lab VM. Th
 
 - **Scenarios:** build them as steps (send INVITE, expect 200, play audio, pause, hang up) or write SIPp XML directly. Scenarios built from steps show the XML they produce.
 - **Runs:** pick a scenario, a target or listening port, a rate and a call count. The run page shows live progress, each call with its SIP ladder and full messages, final response codes, why calls failed, SIPp's own output, and the exact command so you can repeat it in a terminal.
+- **Logins:** SIP digest usernames and passwords, shared by the team. A run picks one to answer 401 and 407 challenges, for calls and registrations. Passwords are never shown again after saving, only their last characters, and the command on the run page shows them as `********`.
+- **Lists:** upload a CSV (or paste rows) and a run uses one row per call, in order or at random. Columns named `number`, `caller`, `username` and `password` fill those in, so one run can call many numbers or register many extensions. Every column is also `[field0]`, `[field1]` and on for XML scenarios.
+- **SIP domain:** an optional domain (realm) per run, used in request URIs, To and From, and for the digest `uri`, for PBXs that expect their own domain rather than an IP address.
 - **Media:** upload audio. It is converted to 8 kHz G.711 (A-law or µ-law) for SIPp to play as RTP.
 - **Team:** sign-in accounts with two roles. Admins manage people; users build and run.
 
@@ -55,4 +58,4 @@ Both have `lint`, `typecheck`, `format` and `build` scripts; the API also has `t
 
 ## Next
 
-Planned for a second phase: a Load tests area (busybox), CSV injection files for per-call numbers, DTMF steps, and comparing two runs.
+Planned for a second phase: a Load tests area (busybox), DTMF steps, and comparing two runs.

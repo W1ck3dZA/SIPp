@@ -45,6 +45,7 @@ const READERS: Record<string, Reader> = {
         method: m,
         sdp: flag(raw.sdp),
         same_transaction: flag(raw.same_transaction),
+        auth: flag(raw.auth),
         headers: text(raw.headers, 2000),
       }
     );

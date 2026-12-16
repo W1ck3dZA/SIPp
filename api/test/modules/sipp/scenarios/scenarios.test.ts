@@ -25,7 +25,7 @@ describe('scenarios', () => {
     const res = await me.send('PUT', 'scenarios', PING);
     expect(res.status).toBe(201);
     expect(res.body.data).toMatchObject({ name: 'Ping', mode: 'steps', codec: 'pcma' });
-    expect(res.body.data.xml).toContain('OPTIONS sip:[service]@[remote_ip]:[remote_port] SIP/2.0');
+    expect(res.body.data.xml).toContain('OPTIONS sip:[service]@[domain] SIP/2.0');
     const list = await me.send('GET', 'scenarios');
     expect(list.body.data[0]).toMatchObject({ name: 'Ping', step_count: 2 });
     expect(list.body.data[0]).not.toHaveProperty('xml');

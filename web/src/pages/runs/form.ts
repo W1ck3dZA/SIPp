@@ -1,4 +1,4 @@
-import type { AnswerSettings, CallSettings, Run } from '../../lib/types';
+import type { AnswerSettings, CallSettings, ListOrder, Run } from '../../lib/types';
 
 /** The new-run form keeps every field as text while it is edited; the API checks the values. */
 export type RunForm = Record<
@@ -12,7 +12,11 @@ export type RunForm = Record<
   | 'max_concurrent'
   | 'max_duration_s'
   | 'listen_port'
-  | 'answer_calls',
+  | 'answer_calls'
+  | 'domain'
+  | 'credential_id'
+  | 'list_id'
+  | 'list_order',
   string
 >;
 export type SetField = (name: keyof RunForm, value: string) => void;
@@ -29,6 +33,10 @@ export const EMPTY: RunForm = {
   max_duration_s: '300',
   listen_port: '5080',
   answer_calls: '0',
+  domain: '',
+  credential_id: '',
+  list_id: '',
+  list_order: 'sequential',
 };
 
 /** Start from an earlier run's settings ("Run again"). */
@@ -43,7 +51,15 @@ export function fromRun(r: Run): RunForm {
       max_concurrent: s.max_concurrent,
       max_duration_s: s.max_duration_s,
     };
-    return { ...EMPTY, transport, target_host, number, caller, ...text(nums) };
+    const extras = {
+      domain: s.domain ?? '',
+      credential_id: s.credential_id ?? '',
+      list_id: s.list_id ?? '',
+      list_order: s.list_order ?? 'sequential',
+      // A caller filled in by default or from the login is not something the person typed.
+      caller: caller === 'sipp' || caller === s.auth_user ? '' : caller,
+    };
+    return { ...EMPTY, transport, target_host, number, ...text(nums), ...extras };
   }
   return {
     ...EMPTY,
@@ -71,6 +87,10 @@ export function callSettings(f: RunForm): Partial<CallSettings> {
     total_calls: num(f.total_calls),
     max_concurrent: num(f.max_concurrent),
     max_duration_s: num(f.max_duration_s),
+    domain: f.domain.trim(),
+    credential_id: f.credential_id || null,
+    list_id: f.list_id || null,
+    list_order: f.list_order as ListOrder,
   };
 }
 

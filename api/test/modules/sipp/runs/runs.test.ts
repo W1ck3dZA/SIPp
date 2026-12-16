@@ -62,12 +62,13 @@ describe('runs', () => {
       },
     });
     expect(res.status).toBe(400);
-    expect(Object.keys(res.body.data).sort()).toEqual([
-      'number',
-      'rate',
-      'target_host',
-      'total_calls',
-    ]);
+    expect(Object.keys(res.body.data).sort()).toEqual(['rate', 'target_host', 'total_calls']);
+    const noNumber = await me.send('PUT', 'runs', {
+      scenario_id: ping,
+      settings: { ...CALL, number: '' },
+    });
+    expect(noNumber.status).toBe(400);
+    expect(Object.keys(noNumber.body.data)).toEqual(['number']);
   });
 
   it('keeps answering ports apart from calling slots and from each other', async () => {

@@ -342,3 +342,36 @@
 .pb {
   gap: 6px;
 }
+
+/* An icon-only button in a row, the same size as the hold-to-delete beside it. */
+.sp-icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.sp-row-act {
+  display: inline-flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+/* [fieldN] next to a column name keeps its own case inside the uppercase header row. */
+.sp-field-tag {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.sp-csv {
+  min-height: 140px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  resize: vertical;
+}
+
+/* The page action sits at the right end of the bar, after the explanation. */
+.adm-bar .sp-grow + .pb {
+  margin-left: auto;
+}
+.modal .btn {
+  gap: 8px;
+}

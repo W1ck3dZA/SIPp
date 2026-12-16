@@ -1,12 +1,15 @@
 import { ApiError, ValidationError, newId, toIso } from '../../../../core/api.js';
 import type { Limits } from '../../../../config/index.js';
 import type { ScenarioService } from '../../scenarios/service.js';
+import type { Scenario } from '../../scenarios/types.js';
 import type { Engine } from '../engine/index.js';
 import type { RunRepository } from '../repository.js';
 import { parseAnswer, parseCall } from '../schema.js';
 import type { Run, Settings } from '../types.js';
+import type { RunFiles } from '../engine/index.js';
+import { checkNeeds, injectFile, prepare, useListColumns, type PrepareDeps } from './prepare.js';
 
-export type StartDeps = {
+export type StartDeps = PrepareDeps & {
   repo: RunRepository;
   engine: Engine;
   scenarios: ScenarioService;
@@ -55,6 +58,19 @@ function readSettings(role: Run['role'], data: Record<string, unknown>, limits: 
   return role === 'uac' ? parseCall(raw, limits) : parseAnswer(raw, limits);
 }
 
+/** The settings and files for SIPp: for a calling run, its login and list are filled in and checked. */
+function files(d: StartDeps, scenario: Scenario, settings: Settings): [Settings, RunFiles] {
+  if (!('target_host' in settings)) return [settings, { xml: d.scenarios.forRun(scenario) }];
+  const p = prepare(d, settings);
+  const xml = useListColumns(
+    d.scenarios.forRun(scenario, { domain: Boolean(p.settings.domain) }),
+    p.list,
+  );
+  checkNeeds(xml, p);
+  const inject = p.list && injectFile(p.list, p.settings.list_order);
+  return [p.settings, { xml, inject, password: p.password }];
+}
+
 /** Check the request, save the run and start SIPp. The run finishes itself in the database when SIPp exits. */
 export function startRun(d: StartDeps, userId: string, data: Record<string, unknown>): Run {
   const userName = d.nameOf(userId);
@@ -62,10 +78,9 @@ export function startRun(d: StartDeps, userId: string, data: Record<string, unkn
   if (typeof data.scenario_id !== 'string')
     throw new ValidationError({ scenario_id: { required: { message: 'Choose a scenario' } } });
   const scenario = d.scenarios.get(data.scenario_id);
-  const settings = readSettings(scenario.role, data, d.limits);
   const live = d.repo.live();
+  const [settings, runFiles] = files(d, scenario, readSettings(scenario.role, data, d.limits));
   if ('listen_port' in settings) checkListenPort(settings.listen_port, live, d);
-  const xml = d.scenarios.forRun(scenario);
   const run: Run = {
     id: newId(),
     scenario_id: scenario.id,
@@ -82,7 +97,7 @@ export function startRun(d: StartDeps, userId: string, data: Record<string, unkn
     error: null,
   };
   d.repo.insert(run);
-  d.engine.start(run, xml, (result) =>
+  d.engine.start(run, runFiles, (result) =>
     d.repo.finish(run.id, { ...result, ended: toIso(new Date()) }),
   );
   return run;

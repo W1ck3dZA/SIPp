@@ -18,11 +18,12 @@ export function statusOf(code: number | null, stopRequested: boolean): RunStatus
 
 /** Start SIPp in its own folder with the scenario written next to it. onExit runs exactly once. */
 export function spawnRun(
-  o: { bin: string; args: string[]; dir: string; xml: string },
+  o: { bin: string; args: string[]; dir: string; xml: string; inject?: string },
   onExit: (r: ExitResult) => void,
 ): Live {
   mkdirSync(o.dir, { recursive: true });
   writeFileSync(join(o.dir, FILES.scenario), o.xml);
+  if (o.inject !== undefined) writeFileSync(join(o.dir, FILES.inject), o.inject, { mode: 0o600 });
   const out = openSync(join(o.dir, FILES.output), 'a');
   const child = spawn(o.bin, o.args, { cwd: o.dir, stdio: ['ignore', out, out] });
   closeSync(out);

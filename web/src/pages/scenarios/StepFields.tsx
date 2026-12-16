@@ -41,6 +41,14 @@ function SendRequest({ step, onChange, ...ctx }: P<'send_request'>) {
           set={(v) => set({ same_transaction: v || undefined })}
         />
       )}
+      {step.method !== 'ACK' && step.method !== 'CANCEL' && (
+        <Check
+          label="With login"
+          title="Answers the last 401 or 407 with the run's login (SIP digest)"
+          on={step.auth}
+          set={(auth) => set({ auth: auth || undefined })}
+        />
+      )}
       <Headers value={step.headers} set={(headers) => set({ headers })} ctx={ctx} />
     </div>
   );

@@ -1,6 +1,6 @@
 import { ValidationError } from '../../../core/api.js';
 import type { MediaService } from '../media/service.js';
-import { compile, type MediaFile } from './compile/index.js';
+import { compile, type CompileOptions, type MediaFile } from './compile/index.js';
 import type { Codec, Scenario, ScenarioInput, ScenarioSummary } from './types.js';
 
 const PLACEHOLDER = /\{\{media:([^}]+)\}\}/g;
@@ -41,7 +41,12 @@ export function checkMedia(media: MediaService, input: ScenarioInput): void {
 }
 
 /** The XML a run executes: real file paths for the given codec. */
-export function runXml(media: MediaService, s: Scenario, codec: Codec = s.codec): string {
+export function runXml(
+  media: MediaService,
+  s: Scenario,
+  o: CompileOptions & { codec?: Codec } = {},
+): string {
+  const codec = o.codec ?? s.codec;
   const resolve = (name: string): MediaFile => {
     const file = media.resolve(name.trim(), codec);
     if (!file)
@@ -52,6 +57,6 @@ export function runXml(media: MediaService, s: Scenario, codec: Codec = s.codec)
       });
     return file;
   };
-  if (s.mode === 'steps') return compile(s, resolve);
+  if (s.mode === 'steps') return compile(s, resolve, o);
   return s.xml.replace(PLACEHOLDER, (_, name: string) => resolve(name).path);
 }

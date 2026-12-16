@@ -28,4 +28,14 @@ CREATE TABLE IF NOT EXISTS runs (
   slot INTEGER NOT NULL, created TEXT NOT NULL, ended TEXT, exit_code INTEGER, error TEXT
 );
 CREATE INDEX IF NOT EXISTS runs_created ON runs (created, id);
+
+CREATE TABLE IF NOT EXISTS credentials (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, username TEXT NOT NULL, pvt_password TEXT NOT NULL,
+  created TEXT NOT NULL, updated TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lists (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, columns TEXT NOT NULL, rows TEXT NOT NULL,
+  row_count INTEGER NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL
+);
 `;

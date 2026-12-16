@@ -25,9 +25,14 @@ export function Box(p: {
   );
 }
 
-export function Check(p: { label: string; on?: boolean; set: (v: boolean) => void }) {
+export function Check(p: {
+  label: string;
+  on?: boolean;
+  set: (v: boolean) => void;
+  title?: string;
+}) {
   return (
-    <label className="sp-check">
+    <label className="sp-check" title={p.title}>
       <input type="checkbox" checked={Boolean(p.on)} onChange={(e) => p.set(e.target.checked)} />{' '}
       {p.label}
     </label>

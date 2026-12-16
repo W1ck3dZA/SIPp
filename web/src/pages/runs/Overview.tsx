@@ -1,5 +1,5 @@
 import { REASONS } from '../../lib/reasons';
-import type { RunDetail } from '../../lib/types';
+import type { CallSettings, RunDetail } from '../../lib/types';
 
 /** Final responses, why calls failed, the settings, and the exact command, for copying into a terminal. */
 export function Overview({ run }: { run: RunDetail }) {
@@ -82,20 +82,39 @@ function Failures({ failures }: { failures: Record<string, number> }) {
   );
 }
 
+type Rows = [string, string | number][];
+
+/** Who the calls came from: a list's caller or username column wins over the setting. */
+function callerOf(s: CallSettings): string {
+  const cols = s.list_columns ?? [];
+  if (cols.includes('caller')) return 'From the list';
+  if (cols.includes('username')) return "The list's usernames";
+  return s.caller;
+}
+
+/** A calling run's settings; the domain, login and list only when they were used. */
+function callRows(s: CallSettings): Rows {
+  const order = s.list_order === 'random' ? 'at random' : 'in order';
+  return [
+    ['Host', `${s.target_host}:${s.target_port}`],
+    ...((s.domain ? [['SIP domain', s.domain]] : []) as Rows),
+    ...((s.number ? [['Number', s.number]] : []) as Rows),
+    ['Caller', callerOf(s)],
+    ...((s.credential_name ? [['Login', `${s.credential_name} (${s.auth_user})`]] : []) as Rows),
+    ...((s.list_name ? [['List', `${s.list_name}, ${s.list_rows} rows ${order}`]] : []) as Rows),
+    ['Transport', s.transport.toUpperCase()],
+    ['Rate', `${s.rate} a second`],
+    ['Calls', s.total_calls],
+    ['At once', s.max_concurrent],
+    ['Stop after', `${s.max_duration_s} s`],
+  ];
+}
+
 function Settings({ run }: { run: RunDetail }) {
   const s = run.settings;
-  const rows: [string, string | number][] =
+  const rows: Rows =
     'target_host' in s
-      ? [
-          ['Host', `${s.target_host}:${s.target_port}`],
-          ['Number', s.number],
-          ['Caller', s.caller],
-          ['Transport', s.transport.toUpperCase()],
-          ['Rate', `${s.rate} a second`],
-          ['Calls', s.total_calls],
-          ['At once', s.max_concurrent],
-          ['Stop after', `${s.max_duration_s} s`],
-        ]
+      ? callRows(s)
       : [
           ['Port', s.listen_port],
           ['Transport', s.transport.toUpperCase()],

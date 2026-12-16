@@ -4,6 +4,14 @@ import { apiStyle, requireAccount, success } from '../../core/api.js';
 import { buildSpec, op } from '../../lib/openapi.js';
 import { authPaths } from '../auth/docs.js';
 import type { Deps } from '../types.js';
+import credentials from './credentials/index.js';
+import { credentialPaths } from './credentials/docs.js';
+import { createCredentialRepository } from './credentials/repository.js';
+import { createCredentialService } from './credentials/service.js';
+import lists from './lists/index.js';
+import { listPaths } from './lists/docs.js';
+import { createListRepository } from './lists/repository.js';
+import { createListService } from './lists/service.js';
 import media from './media/index.js';
 import { mediaPaths } from './media/docs.js';
 import { mediaFiles } from './media/files.js';
@@ -31,36 +39,48 @@ export const paths = {
   ...userPaths,
   ...scenarioPaths,
   ...mediaPaths,
+  ...credentialPaths,
+  ...listPaths,
   ...runPaths,
   '/v2/accounts/{accountId}/sipp/limits': {
     get: op('Read the limits runs must stay within', 'runs'),
   },
 };
 
-/** The namespace plugin: applies the API standard once, builds the services, registers each resource. */
-export default async function sipp(app: FastifyInstance, deps: Deps): Promise<void> {
-  apiStyle(app, [BASE, '/v2/sipp']);
-  const mediaService = createMediaService(
+/** Every service of the namespace, built once over the shared database. */
+function services(deps: Deps) {
+  const media = createMediaService(
     createMediaRepository(deps.db),
     mediaFiles(join(deps.config.dataDir, 'media')),
   );
   const scenarioRepo = createScenarioRepository(deps.db);
   const userRepo = createUserRepository(deps.db);
-  const scenarioService = createScenarioService(scenarioRepo, mediaService);
-  const runService = createRunService({
+  const scenarios = createScenarioService(scenarioRepo, media);
+  const credentials = createCredentialService(createCredentialRepository(deps.db));
+  const lists = createListService(createListRepository(deps.db));
+  const runs = createRunService({
+    credentials,
+    lists,
     repo: createRunRepository(deps.db),
     engine: deps.engine,
-    scenarios: scenarioService,
+    scenarios,
     limits: deps.config.limits,
     sipPortBase: deps.config.sipPortBase,
     nameOf: (userId) => userRepo.get(userId)?.name,
   });
-  runService.recover();
+  return { media, scenarioRepo, scenarios, credentials, lists, runs };
+}
+
+/** The namespace plugin: applies the API standard once, builds the services, registers each resource. */
+export default async function sipp(app: FastifyInstance, deps: Deps): Promise<void> {
+  apiStyle(app, [BASE, '/v2/sipp']);
+  const s = services(deps);
+  s.runs.recover();
   await seed({
     seedDir: deps.config.seedDir,
-    scenarios: scenarioService,
-    scenarioRepo,
-    media: mediaService,
+    scenarios: s.scenarios,
+    scenarioRepo: s.scenarioRepo,
+    media: s.media,
   });
 
   const auth = deps.auth;
@@ -69,10 +89,12 @@ export default async function sipp(app: FastifyInstance, deps: Deps): Promise<vo
     auth,
     base: `${BASE}/scenarios`,
     previews: `${BASE}/scenario_previews`,
-    service: scenarioService,
+    service: s.scenarios,
   });
-  app.register(media, { auth, base: `${BASE}/media`, service: mediaService });
-  app.register(runs, { auth, base: `${BASE}/runs`, service: runService });
+  app.register(media, { auth, base: `${BASE}/media`, service: s.media });
+  app.register(credentials, { auth, base: `${BASE}/credentials`, service: s.credentials });
+  app.register(lists, { auth, base: `${BASE}/lists`, service: s.lists });
+  app.register(runs, { auth, base: `${BASE}/runs`, service: s.runs });
   app.get(`${BASE}/limits`, { preHandler: requireAccount(auth) }, async (req, reply) =>
     success(req, reply, { ...deps.config.limits, sip_port_base: deps.config.sipPortBase }),
   );

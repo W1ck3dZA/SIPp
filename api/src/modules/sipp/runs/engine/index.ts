@@ -4,6 +4,8 @@ import { buildArgs, commandLine, type EngineOptions, type Ports } from './args.j
 import { spawnRun, stopProcess, type ExitResult, type Live } from './process.js';
 
 export type { ExitResult } from './process.js';
+/** What a run writes before SIPp starts, and the login's password, which only SIPp's arguments carry. */
+export type RunFiles = { xml: string; inject?: string; password?: string };
 export type EngineConfig = EngineOptions & {
   bin: string;
   runsDir: string;
@@ -35,12 +37,12 @@ export function createEngine(cfg: EngineConfig) {
     command: (run: Pick<Run, 'role' | 'settings' | 'slot'>) =>
       commandLine('sipp', buildArgs(run, ports(run.slot), cfg)),
 
-    /** Write the scenario, start SIPp in the run's folder, and call onExit once it ends. */
-    start(run: Run, xml: string, onExit: (r: ExitResult) => void): void {
-      const args = buildArgs(run, ports(run.slot), cfg);
+    /** Write the scenario (and list), start SIPp in the run's folder, and call onExit once it ends. */
+    start(run: Run, files: RunFiles, onExit: (r: ExitResult) => void): void {
+      const args = buildArgs(run, ports(run.slot), cfg, files.password);
       live.set(
         run.id,
-        spawnRun({ bin: cfg.bin, args, dir: dir(run.id), xml }, (result) => {
+        spawnRun({ bin: cfg.bin, args, dir: dir(run.id), ...files }, (result) => {
           live.delete(run.id);
           onExit(result);
         }),

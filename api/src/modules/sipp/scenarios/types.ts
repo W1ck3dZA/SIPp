@@ -22,6 +22,8 @@ export type Step =
       method: Method;
       sdp?: boolean;
       same_transaction?: boolean;
+      /** Answer the last 401 or 407 with an Authorization header (SIP digest). */
+      auth?: boolean;
       headers?: string;
     }
   | { type: 'send_response'; code: number; reason?: string; sdp?: boolean; headers?: string }

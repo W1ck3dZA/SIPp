@@ -5,21 +5,24 @@ import type { RouteOptions } from 'fastify';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config/index.js';
 import { openDb } from '../src/db/index.js';
-import type { Engine, ExitResult } from '../src/modules/sipp/runs/engine/index.js';
+import type { Engine, ExitResult, RunFiles } from '../src/modules/sipp/runs/engine/index.js';
 import type { Run } from '../src/modules/sipp/runs/types.js';
 
 export const ADMIN = { email: 'admin@example.com', password: 'admin-password-1' };
 
 /** An engine that runs nothing: tests see what would start and end runs when they choose. */
 export function fakeEngine(runsDir: string) {
-  const live = new Map<string, { run: Run; xml: string; onExit: (r: ExitResult) => void }>();
+  const live = new Map<
+    string,
+    { run: Run; xml: string; files: RunFiles; onExit: (r: ExitResult) => void }
+  >();
   const stopped: string[] = [];
   const engine: Engine = {
     dir: (id) => join(runsDir, id),
     isLive: (id) => live.has(id),
     count: () => live.size,
     command: (run) => `sipp slot ${run.slot}`,
-    start: (run, xml, onExit) => void live.set(run.id, { run, xml, onExit }),
+    start: (run, files, onExit) => void live.set(run.id, { run, xml: files.xml, files, onExit }),
     stop: (id) => (live.has(id) ? (stopped.push(id), true) : false),
     stopAll: () => live.size,
   };

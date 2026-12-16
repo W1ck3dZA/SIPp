@@ -17,6 +17,13 @@ const hangUp: Step[] = [
   { type: 'send_request', method: 'BYE' },
   { type: 'expect_response', code: 200 },
 ];
+const EXPIRES = 'Expires: 300';
+/** A 401 or a 407 may come back: take whichever arrives, then answer it. */
+const challenge = (label: string): Step[] => [
+  { type: 'expect_response', code: 401, optional: true, next: label },
+  { type: 'expect_response', code: 407 },
+  { type: 'label', id: label },
+];
 const answer: Step[] = [
   { type: 'expect_request', method: 'INVITE' },
   { type: 'send_response', code: 100 },
@@ -68,6 +75,37 @@ export const TEMPLATES: Template[] = [
     steps: [
       { type: 'send_request', method: 'OPTIONS' },
       { type: 'expect_response', code: 200 },
+    ],
+  },
+  {
+    name: 'Register with digest auth',
+    role: 'uac',
+    description:
+      'Registers the login chosen for the run for 5 minutes, answering the 401 or 407 challenge.',
+    steps: [
+      { type: 'send_request', method: 'REGISTER', headers: EXPIRES },
+      ...challenge('challenged'),
+      { type: 'send_request', method: 'REGISTER', auth: true, headers: EXPIRES },
+      { type: 'expect_response', code: 200 },
+    ],
+  },
+  {
+    name: 'Call with digest auth',
+    role: 'uac',
+    description:
+      'Places a call, answers the 401 or 407 challenge with the run’s login, plays the client recording for 10 seconds, then hangs up.',
+    steps: [
+      { type: 'send_request', method: 'INVITE', sdp: true },
+      { type: 'expect_response', code: 100, optional: true },
+      ...challenge('challenged'),
+      { type: 'send_request', method: 'ACK', same_transaction: true },
+      { type: 'send_request', method: 'INVITE', sdp: true, auth: true },
+      ...ringing,
+      { type: 'expect_response', code: 200 },
+      { type: 'send_request', method: 'ACK' },
+      { type: 'play_audio', media: 'g711a-client.wav' },
+      { type: 'pause', ms: 10000 },
+      ...hangUp,
     ],
   },
   {

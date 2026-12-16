@@ -104,12 +104,15 @@ function group(messages: SipMessage[]): Parsed {
   return { calls, order };
 }
 
-/** The first final response to the call's first request decides how the call went. */
+/** Still open: no final response yet, or only an auth challenge, which the request is sent again to answer. */
+const undecided = (code: number | null) => code === null || code === 401 || code === 407;
+
+/** The first final response to the call's first request decides how the call went; a challenge waits for the retry's. */
 function finalise(s: CallSummary, m: SipMessage) {
   s.ended = m.time;
   s.message_count += 1;
   const code = Number(m.first_line.match(/^SIP\/2\.0 (\d{3})/)?.[1] ?? 0);
-  if (code >= 200 && s.final_code === null && header(m.text, 'CSeq').endsWith(` ${s.method}`)) {
+  if (code >= 200 && undecided(s.final_code) && header(m.text, 'CSeq').endsWith(` ${s.method}`)) {
     s.final_code = code;
     s.outcome = code < 300 ? 'answered' : 'failed';
   }

@@ -10,6 +10,8 @@ export type MessageContext = {
   branch: string;
   /** The last request this side received, so a 1xx-6xx to an INVITE gets a To tag. */
   answering?: Method;
+  /** A SIP domain was set for the run, so From uses it rather than this side's address. */
+  domain?: boolean;
 };
 
 const TAG_UAC = 'tag=[pid]SIPpTag00[call_number]';
@@ -27,33 +29,32 @@ const extraLines = (headers?: string) =>
     .map((l) => l.trim())
     .filter(Boolean);
 
-/** The caller's side: requests in its own dialog. */
-function uacRequest(method: Method, ctx: MessageContext): string[] {
-  const inDialog =
-    method !== 'INVITE' && method !== 'OPTIONS' && method !== 'REGISTER' && method !== 'CANCEL';
-  const uri =
-    method === 'REGISTER'
-      ? 'sip:[remote_ip]:[remote_port]'
-      : 'sip:[service]@[remote_ip]:[remote_port]';
-  const to =
-    method === 'REGISTER'
-      ? '<sip:[caller]@[remote_ip]>'
-      : '<sip:[service]@[remote_ip]:[remote_port]>';
+/**
+ * The caller's side: requests in its own dialog. [domain] is the run's SIP domain, or the target host and port
+ * when none is set, so the request URI is the same as calling the host directly.
+ */
+function uacRequest(method: Method, ctx: MessageContext, auth: boolean): string[] {
+  const inDialog = !['INVITE', 'OPTIONS', 'REGISTER', 'CANCEL'].includes(method);
+  const register = method === 'REGISTER';
+  const uri = register ? 'sip:[domain]' : 'sip:[service]@[domain]';
+  const to = register ? '<sip:[caller]@[domain]>' : '<sip:[service]@[domain]>';
+  const fromHost = ctx.domain || register ? '[domain]' : '[local_ip]:[local_port]';
   return [
     `${method} ${uri} SIP/2.0`,
     `Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=${ctx.branch}`,
-    `From: "[caller]" <sip:[caller]@[local_ip]:[local_port]>;${TAG_UAC}`,
+    `From: "[caller]" <sip:[caller]@${fromHost}>;${TAG_UAC}`,
     `To: ${to}${inDialog ? '[peer_tag_param]' : ''}`,
     'Call-ID: [call_id]',
     `CSeq: ${ctx.cseq} ${method}`,
     'Contact: <sip:[caller]@[local_ip]:[local_port];transport=[transport]>',
     'Max-Forwards: 70',
+    ...(auth ? ['[authentication]'] : []),
     'User-Agent: sipp-harness',
   ];
 }
 
 /** The answering side: requests back to the caller, using what was captured from the INVITE. */
-function uasRequest(method: Method, ctx: MessageContext): string[] {
+function uasRequest(method: Method, ctx: MessageContext, auth: boolean): string[] {
   return [
     `${method} [$remote_contact] SIP/2.0`,
     `Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=${ctx.branch}`,
@@ -63,6 +64,7 @@ function uasRequest(method: Method, ctx: MessageContext): string[] {
     `CSeq: ${ctx.cseq} ${method}`,
     'Contact: <sip:[local_ip]:[local_port];transport=[transport]>',
     'Max-Forwards: 70',
+    ...(auth ? ['[authentication]'] : []),
     'User-Agent: sipp-harness',
   ];
 }
@@ -70,9 +72,10 @@ function uasRequest(method: Method, ctx: MessageContext): string[] {
 export function request(
   method: Method,
   ctx: MessageContext,
-  o: { sdp?: boolean; headers?: string },
+  o: { sdp?: boolean; headers?: string; auth?: boolean },
 ): string {
-  const lines = ctx.role === 'uac' ? uacRequest(method, ctx) : uasRequest(method, ctx);
+  const build = ctx.role === 'uac' ? uacRequest : uasRequest;
+  const lines = build(method, ctx, Boolean(o.auth));
   return withBody(lines, Boolean(o.sdp), ctx.codec, extraLines(o.headers)).join('\n');
 }
 

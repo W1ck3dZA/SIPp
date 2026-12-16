@@ -28,16 +28,20 @@ SIPp 3.8 and ffmpeg must be installed. The root `Dockerfile` builds an image wit
 
 Routes follow the api-design standard: `X-Auth-Token`, the response envelope, `/v2/accounts/{ACCOUNT_ID}/sipp/...`, `PUT` to create, key paging, 32-hex ids and ISO UTC times. The OpenAPI document is served at `/v2/sipp/openapi.json`, and a test checks every route is in it.
 
-| Resource    | What                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `users`     | The team. Roles are `admin` and `user`; the last admin cannot be removed or demoted. |
-| `scenarios` | Steps or XML, with the XML SIPp runs.                                                |
-| `media`     | Uploaded audio, converted to 8 kHz G.711.                                            |
-| `runs`      | Start (`PUT`), stop, and read calls, a call's messages and the logs.                 |
+| Resource      | What                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| `users`       | The team. Roles are `admin` and `user`; the last admin cannot be removed or demoted.      |
+| `scenarios`   | Steps or XML, with the XML SIPp runs.                                                     |
+| `media`       | Uploaded audio, converted to 8 kHz G.711.                                                 |
+| `credentials` | SIP digest logins. The password is write-only and stored for SIPp (`-au`, `-ap`).         |
+| `lists`       | CSV lists, sent as text in `data.csv`, written as SIPp's injection file (`-inf`) per run. |
+| `runs`        | Start (`PUT`), stop, and read calls, a call's messages and the logs.                      |
 
 ## Layout
 
 The node-api layout from the project-structure skill. The SIPp product lives in `src/modules/sipp/<resource>/`; the run engine (argument building, the SIPp process, log parsers) is in `src/modules/sipp/runs/engine/`. The database is SQLite through `node:sqlite`; its startup warning is silenced with `--disable-warning=ExperimentalWarning`.
+
+Logins and lists are stored in the SQLite database in the data volume, passwords included, because SIPp needs them as plain text. Keep the data volume private to the lab VM.
 
 ## Configuration
 

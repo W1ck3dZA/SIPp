@@ -11,7 +11,21 @@ export type CallSettings = {
   total_calls: number;
   max_concurrent: number;
   max_duration_s: number;
+  /** The SIP domain in request URIs and To (and From); empty means the target host and port. */
+  domain?: string;
+  /** A saved login for digest auth, with its name and username kept as they were when the run started. */
+  credential_id?: string | null;
+  credential_name?: string;
+  auth_user?: string;
+  /** A list used one row per call, kept as it was when the run started. */
+  list_id?: string | null;
+  list_order?: ListOrder;
+  list_name?: string;
+  list_columns?: string[];
+  list_rows?: number;
 };
+
+export type ListOrder = 'sequential' | 'random';
 
 /** An answering run: SIPp listens on a port and answers what arrives, until stopped or the limit is reached. */
 export type AnswerSettings = {

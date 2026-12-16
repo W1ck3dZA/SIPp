@@ -32,6 +32,18 @@ describe('SIPp command line', () => {
     expect(args).not.toContain('-i');
   });
 
+  it('passes the SIP domain, the login and the list, and hides the password unless given', () => {
+    const plain = buildArgs({ role: 'uac', settings: call }, PORTS, { sipIp: '' }).join(' ');
+    expect(plain).toContain('-key domain 10.0.0.1:5060');
+    expect(plain).not.toContain('-au');
+    const settings = { ...call, domain: 'pbx.example.com', auth_user: '1001', list_id: 'x' };
+    const shown = buildArgs({ role: 'uac', settings }, PORTS, { sipIp: '' }).join(' ');
+    expect(shown).toContain('-key domain pbx.example.com');
+    expect(shown).toContain('-au 1001 -ap ******** -auth_uri pbx.example.com -inf inject.csv');
+    const real = buildArgs({ role: 'uac', settings }, PORTS, { sipIp: '' }, 's3cret-pass');
+    expect(real.join(' ')).toContain('-ap s3cret-pass');
+  });
+
   it('answers on the chosen port, without -aa, and for ever when total_calls is 0', () => {
     const args = buildArgs(
       {
@@ -77,6 +89,22 @@ describe('message log', () => {
     });
     expect(messages[0]!.time).toMatch(/Z$/);
     expect(messages[1]!.direction).toBe('received');
+  });
+
+  it('judges a challenged call by the answer to its retry, not the challenge', () => {
+    const { calls, order } = createMessageReader()(join(FIXTURES, 'register-auth.log'));
+    const call = calls.get(order[0]!)!;
+    expect(call.messages.map((m) => m.first_line.split(' ')[1])).toEqual([
+      'sip:lab.example',
+      '401',
+      'sip:lab.example',
+      '200',
+    ]);
+    expect(call.summary).toMatchObject({
+      method: 'REGISTER',
+      final_code: 200,
+      outcome: 'answered',
+    });
   });
 
   it('groups messages into calls and summarises each', () => {

@@ -8,6 +8,7 @@ import { useSession } from '../../lib/session';
 import type { Limits, Run, ScenarioSummary } from '../../lib/types';
 import { AnswerFields, CallLoad, CallTarget } from './CallFields';
 import { Consequence } from './Consequence';
+import { LoginFields } from './LoginFields';
 import { answerSettings, callSettings, EMPTY, fromRun, type RunForm } from './form';
 
 /** Start a run: pick a scenario, then say where to call (or which port to answer on) and how much. */
@@ -104,6 +105,9 @@ function RunSections({ role, fields }: { role: 'uac' | 'uas'; fields: Fields }) 
     <>
       <Sheet title="Who to call" meta="Any host the lab can reach">
         <CallTarget {...fields} />
+      </Sheet>
+      <Sheet title="Login and list" meta="For PBXs that ask for a password, and a value per call">
+        <LoginFields {...fields} />
       </Sheet>
       <Sheet title="How many" meta="Held to the limits set for this lab">
         <CallLoad {...fields} />
