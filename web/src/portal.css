@@ -128,6 +128,15 @@
 .sp-kv {
   grid-template-columns: 96px minmax(0, 1fr);
 }
+.sp-kv-wide {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.sp-files {
+  margin-top: 12px;
+}
+.sp-audio {
+  width: 100%;
+}
 .sp-convert {
   display: flex;
   align-items: center;

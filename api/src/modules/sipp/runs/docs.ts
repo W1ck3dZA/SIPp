@@ -16,6 +16,18 @@ export const runPaths: Paths = {
   },
   [`${BASE}/{id}/calls`]: { get: op("List a run's calls", 'runs', { ids, list: true }) },
   [`${BASE}/{id}/calls/{callId}`]: {
-    get: op("Read one call's SIP messages", 'runs', { ids: ['id', 'callId'] }),
+    get: op("Read one call's SIP messages and quality", 'runs', { ids: ['id', 'callId'] }),
+  },
+  [`${BASE}/{id}/calls/{callId}/audio`]: {
+    get: op("Download a call's recording as stereo WAV", 'runs', {
+      ids: ['id', 'callId'],
+      file: 'audio/wav',
+    }),
+  },
+  [`${BASE}/{id}/calls/{callId}/pcap`]: {
+    get: op("Download a call's SIP and RTP as one pcap", 'runs', {
+      ids: ['id', 'callId'],
+      file: 'application/vnd.tcpdump.pcap',
+    }),
   },
 };

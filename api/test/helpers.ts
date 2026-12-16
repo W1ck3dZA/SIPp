@@ -5,6 +5,7 @@ import type { RouteOptions } from 'fastify';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config/index.js';
 import { openDb } from '../src/db/index.js';
+import type { CdrSource } from '../src/modules/sipp/quality/types.js';
 import type { Engine, ExitResult, RunFiles } from '../src/modules/sipp/runs/engine/index.js';
 import type { Run } from '../src/modules/sipp/runs/types.js';
 
@@ -35,7 +36,14 @@ export function fakeEngine(runsDir: string) {
 }
 
 /** A fresh app on an in-memory database and a temporary data folder, with no seed data. */
-export async function makeApp(o: { engine?: Engine; onRoute?: (r: RouteOptions) => void } = {}) {
+export async function makeApp(
+  o: {
+    engine?: Engine;
+    cdrs?: CdrSource;
+    env?: Record<string, string>;
+    onRoute?: (r: RouteOptions) => void;
+  } = {},
+) {
   const dataDir = mkdtempSync(join(tmpdir(), 'sipp-api-test-'));
   const config = loadConfig({
     SIPP_API_DATA_DIR: dataDir,
@@ -43,11 +51,13 @@ export async function makeApp(o: { engine?: Engine; onRoute?: (r: RouteOptions) 
     SIPP_API_LOG_LEVEL: 'silent',
     SIPP_API_ADMIN_EMAIL: ADMIN.email,
     SIPP_API_ADMIN_PASSWORD: ADMIN.password,
+    ...o.env,
   });
   const fake = fakeEngine(join(dataDir, 'runs'));
   const app = await buildApp(config, {
     db: openDb(':memory:'),
     engine: o.engine ?? fake.engine,
+    cdrs: o.cdrs,
     onRoute: o.onRoute,
   });
   return { app, fake, dataDir, config };

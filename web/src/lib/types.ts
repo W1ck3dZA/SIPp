@@ -1,3 +1,6 @@
+import type { CallQuality, RunQuality } from './quality';
+
+export type { CallQuality, RunQuality, Stream } from './quality';
 export type Role = 'uac' | 'uas';
 export type Codec = 'pcma' | 'pcmu';
 export type Mode = 'steps' | 'xml';
@@ -154,6 +157,8 @@ export type RunDetail = Run & {
   /** Out-of-call OPTIONS (and INFO, NOTIFY, UPDATE) answered with 200, outside the calls. */
   pings_answered: number;
   command: string;
+  /** Null when VoIPmonitor is not set up. */
+  quality: RunQuality | null;
 };
 
 export type CallSummary = {
@@ -176,7 +181,7 @@ export type SipMessage = {
   first_line: string;
   text: string;
 };
-export type CallDetail = CallSummary & { messages: SipMessage[] };
+export type CallDetail = CallSummary & { messages: SipMessage[]; quality: CallQuality | null };
 export type RunLogs = { output: string; errors: string; scenario: string };
 
 export type Limits = {

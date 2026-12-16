@@ -8,12 +8,18 @@ import { openDb, type Db } from './db/index.js';
 import { ensureFirstAdmin } from './modules/auth/service.js';
 import { registerModules } from './modules/index.js';
 import { createEngine, type Engine } from './modules/sipp/runs/engine/index.js';
+import type { CdrSource } from './modules/sipp/quality/types.js';
 import { buildAuth } from './plugins/auth.js';
 
-type Overrides = { db?: Db; engine?: Engine; onRoute?: (r: RouteOptions) => void };
+type Overrides = {
+  db?: Db;
+  engine?: Engine;
+  cdrs?: CdrSource;
+  onRoute?: (r: RouteOptions) => void;
+};
 
-/** Build the app without listening, so tests can call it with app.inject(). Tests may pass their own db or engine,
- * and watch routes as they are added. */
+/** Build the app without listening, so tests can call it with app.inject(). Tests may pass their own db, engine or
+ * VoIPmonitor CDRs, and watch routes as they are added. */
 export async function buildApp(config: Config, over: Overrides = {}) {
   const app = Fastify({
     logger: { level: config.logLevel },
@@ -36,7 +42,7 @@ export async function buildApp(config: Config, over: Overrides = {}) {
       tlsCert: config.tlsCert,
       tlsKey: config.tlsKey,
     });
-  await registerModules(app, { auth: buildAuth(db), db, config, engine });
+  await registerModules(app, { auth: buildAuth(db), db, config, engine, cdrs: over.cdrs });
   serveWeb(app, config.webDir);
   return app;
 }

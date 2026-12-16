@@ -38,6 +38,24 @@ Data (the database, run folders with SIPp's logs, uploaded media and a self-sign
 
 **Warning:** calls go to whatever host you give. If that host routes to a carrier or a public number, the calls are real and can be billed. The portal says so beside the Start button. Never point load at production.
 
+## Call quality with VoIPmonitor
+
+Ladder can show each call's quality (MOS, packet loss and jitter, each way), play its recording, and download its SIP and RTP as one pcap. These come from a [VoIPmonitor](https://www.voipmonitor.org/) sniffer on the same VM: the free sniffer with its MariaDB, without the paid GUI. Ladder only reads them.
+
+1. Run the sniffer and its MariaDB on the VM. In `voipmonitor.conf`, sniff `lo` as well as the main interface (calls from one run to another stay on the VM), set `saveaudio = wav`, `saveaudio_stereo = yes`, `savesip = yes`, `savertp = yes`, and `pcap_dump_zip_rtp = no` (Ladder merges plain pcaps only).
+2. Give Ladder a read-only login: `CREATE USER 'ladder'@'%' IDENTIFIED BY '…'; GRANT SELECT ON voipmonitor.* TO 'ladder'@'%';`
+3. In `.env`: `SIPP_API_VOIPMONITOR_DB_URL=mysql://ladder:<password>@127.0.0.1:3306/voipmonitor`.
+4. Mount the spool read-only, in a `compose.override.yaml` beside `compose.yaml`:
+
+   ```yaml
+   services:
+     harness:
+       volumes:
+         - /var/spool/voipmonitor:/var/spool/voipmonitor:ro
+   ```
+
+Calls are matched to VoIPmonitor's records by Call-ID. Each run tags its Call-IDs with the run's id (`-cid_str`), so calls from different runs never share one. VoIPmonitor writes a call's record a few seconds after it ends. With no database set, the quality cards are hidden; if the database cannot be read, the pages still load and say so.
+
 ## Layout
 
 | Folder | What |

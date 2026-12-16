@@ -35,6 +35,10 @@ export type Config = {
   adminPassword: string;
   sessionHours: number;
   limits: Limits;
+  /** VoIPmonitor's database, read-only (mysql://user:pass@host:port/voipmonitor). Empty: no call quality. */
+  voipmonitorDbUrl: string;
+  /** VoIPmonitor's spool, where it keeps each call's pcaps and WAV. */
+  voipmonitorSpool: string;
 };
 
 /** Read and check the environment once at startup. Throws with every problem listed, so a bad deploy fails fast. */
@@ -65,6 +69,8 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
       max_duration_s: e.int('MAX_DURATION_S', 3600),
       max_parallel_runs: e.int('MAX_PARALLEL_RUNS', 10),
     },
+    voipmonitorDbUrl: e.string('VOIPMONITOR_DB_URL', ''),
+    voipmonitorSpool: e.string('VOIPMONITOR_SPOOL', '/var/spool/voipmonitor'),
   };
   e.done();
   return config;

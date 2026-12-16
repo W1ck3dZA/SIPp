@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { createReadStream, statSync } from 'node:fs';
 import { assertId, pageParams, success, successPage } from '../../../core/api.js';
 import { bodyData } from '../../../lib/body.js';
 import type { RunService } from './service/index.js';
@@ -39,6 +40,21 @@ function calls(service: RunService, req: Req, reply: Reply) {
   return successPage(req, reply, rows, { rawStartKey: p.rawStartKey, nextKey });
 }
 
+/** A call's recording or pcap as a file download, outside the envelope. */
+async function capture(service: RunService, req: Req, reply: Reply, kind: 'audio' | 'pcap') {
+  assertId(req.params.callId, 'call_id');
+  const found = await service.capture(runId(req), req.params.callId, kind);
+  const name = `call-${req.params.callId}.${kind === 'audio' ? 'wav' : 'pcap'}`;
+  reply
+    .header('cache-control', 'private, max-age=60')
+    .header('content-disposition', `attachment; filename="${name}"`);
+  if (typeof found === 'string') {
+    reply.header('content-length', statSync(found).size);
+    return reply.type('audio/wav').send(createReadStream(found));
+  }
+  return reply.type('application/vnd.tcpdump.pcap').send(found);
+}
+
 /** Thin: read the request, call the service, shape the envelope. */
 export function createRunHandlers(service: RunService) {
   return {
@@ -46,13 +62,15 @@ export function createRunHandlers(service: RunService) {
     start: async (req: Req, reply: Reply) =>
       success(req, reply, service.start(req.auth!.user_id, bodyData(req)), {}, 201),
     stopAll: async (req: Req, reply: Reply) => success(req, reply, service.stopAll(), {}, 202),
-    get: async (req: Req, reply: Reply) => success(req, reply, service.get(runId(req))),
+    get: async (req: Req, reply: Reply) => success(req, reply, await service.get(runId(req))),
     stop: async (req: Req, reply: Reply) => success(req, reply, service.stop(runId(req)), {}, 202),
     logs: async (req: Req, reply: Reply) => success(req, reply, service.logs(runId(req))),
     calls: async (req: Req, reply: Reply) => calls(service, req, reply),
     async call(req: Req, reply: Reply) {
       assertId(req.params.callId, 'call_id');
-      return success(req, reply, service.call(runId(req), req.params.callId));
+      return success(req, reply, await service.call(runId(req), req.params.callId));
     },
+    audio: async (req: Req, reply: Reply) => capture(service, req, reply, 'audio'),
+    pcap: async (req: Req, reply: Reply) => capture(service, req, reply, 'pcap'),
   };
 }

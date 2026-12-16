@@ -62,6 +62,26 @@ export async function call<T>(method: Method, path: string, data?: unknown) {
 }
 
 export const get = async <T>(path: string) => (await call<T>('GET', path)).data;
+
+/** A file the API serves outside the envelope (a recording, a pcap), fetched with the token. */
+export async function download(path: string): Promise<Blob> {
+  const saved = token.get();
+  const res = await fetch(path, { headers: saved ? { 'x-auth-token': saved } : {} });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) window.dispatchEvent(new Event('sipp:signed-out'));
+    throw new ApiFailure(res.status, body.message ?? `Download failed (${res.status})`, {});
+  }
+  return res.blob();
+}
+
+/** Hand a downloaded file to the browser to save. */
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
 export const send = async <T>(method: Exclude<Method, 'GET'>, path: string, data?: unknown) =>
   (await call<T>(method, path, data)).data;
 

@@ -6,7 +6,8 @@ import type { RunService } from './service/index.js';
 
 /**
  * /sipp/runs: list and start runs; /runs/{id}/stops stops one; /runs/stops stops every live run (admins). Calls and
- * their SIP messages come from SIPp's message log; /logs holds its output, errors and the scenario it ran.
+ * their SIP messages come from SIPp's message log; /logs holds its output, errors and the scenario it ran. With
+ * VoIPmonitor, a call's /audio (stereo WAV) and /pcap (its SIP and RTP) are downloads.
  */
 export default async function runs(
   app: FastifyInstance,
@@ -24,4 +25,6 @@ export default async function runs(
   app.get(`${b}/:id/logs`, pre, h.logs);
   app.get(`${b}/:id/calls`, pre, h.calls);
   app.get(`${b}/:id/calls/:callId`, pre, h.call);
+  app.get(`${b}/:id/calls/:callId/audio`, pre, h.audio);
+  app.get(`${b}/:id/calls/:callId/pcap`, pre, h.pcap);
 }

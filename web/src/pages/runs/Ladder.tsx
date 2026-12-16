@@ -5,8 +5,10 @@ import { get } from '../../lib/api';
 import { timeOfDay } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import type { CallDetail, SipMessage } from '../../lib/types';
+import { CallQualityCard } from './Quality';
 
-/** The SIP ladder of one call, in the order SIPp logged it. Each message opens to show its full text. */
+/** One call: its quality when VoIPmonitor caught it, then its SIP ladder in the order SIPp logged it. Each message
+ * opens to show its full text. */
 export function Ladder({ runId, callId }: { runId: string; callId: string }) {
   const { base } = useSession();
   const call = useQuery({
@@ -21,24 +23,27 @@ export function Ladder({ runId, callId }: { runId: string; callId: string }) {
     );
   const c = call.data;
   return (
-    <section className="dp-card sp-ladder" aria-label="SIP messages">
-      <h3 className="dp-h">
-        {c.from || 'unknown'} to {c.to || 'unknown'}
-      </h3>
-      <p className="s sp-tight">
-        Started {timeOfDay(c.started)}.{' '}
-        <span className="txt-mono sp-break">Call-ID {c.call_id}</span>
-      </p>
-      <div className="sp-ladder-sides" aria-hidden="true">
-        <span>SIPp</span>
-        <span>Far end</span>
-      </div>
-      <ol className="sp-msgs">
-        {c.messages.map((m, i) => (
-          <Message key={i} m={m} />
-        ))}
-      </ol>
-    </section>
+    <div className="stack">
+      <CallQualityCard runId={runId} callId={callId} quality={c.quality} />
+      <section className="dp-card sp-ladder" aria-label="SIP messages">
+        <h3 className="dp-h">
+          {c.from || 'unknown'} to {c.to || 'unknown'}
+        </h3>
+        <p className="s sp-tight">
+          Started {timeOfDay(c.started)}.{' '}
+          <span className="txt-mono sp-break">Call-ID {c.call_id}</span>
+        </p>
+        <div className="sp-ladder-sides" aria-hidden="true">
+          <span>SIPp</span>
+          <span>Far end</span>
+        </div>
+        <ol className="sp-msgs">
+          {c.messages.map((m, i) => (
+            <Message key={i} m={m} />
+          ))}
+        </ol>
+      </section>
+    </div>
   );
 }
 

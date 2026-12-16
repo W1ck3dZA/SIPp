@@ -12,6 +12,7 @@ import lists from './lists/index.js';
 import { listPaths } from './lists/docs.js';
 import { createListRepository } from './lists/repository.js';
 import { createListService } from './lists/service.js';
+import { qualityFromConfig } from './quality/index.js';
 import media from './media/index.js';
 import { mediaPaths } from './media/docs.js';
 import { mediaFiles } from './media/files.js';
@@ -58,7 +59,9 @@ function services(deps: Deps) {
   const scenarios = createScenarioService(scenarioRepo, media);
   const credentials = createCredentialService(createCredentialRepository(deps.db));
   const lists = createListService(createListRepository(deps.db));
+  const quality = qualityFromConfig(deps.config, deps.cdrs);
   const runs = createRunService({
+    quality,
     credentials,
     lists,
     repo: createRunRepository(deps.db),
@@ -68,7 +71,7 @@ function services(deps: Deps) {
     sipPortBase: deps.config.sipPortBase,
     nameOf: (userId) => userRepo.get(userId)?.name,
   });
-  return { media, scenarioRepo, scenarios, credentials, lists, runs };
+  return { media, scenarioRepo, scenarios, credentials, lists, runs, quality };
 }
 
 /** The namespace plugin: applies the API standard once, builds the services, registers each resource. */
@@ -76,6 +79,7 @@ export default async function sipp(app: FastifyInstance, deps: Deps): Promise<vo
   apiStyle(app, [BASE, '/v2/sipp']);
   const s = services(deps);
   s.runs.recover();
+  if (s.quality) app.addHook('onClose', () => s.quality!.close());
   await seed({
     seedDir: deps.config.seedDir,
     scenarios: s.scenarios,

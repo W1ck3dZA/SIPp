@@ -1,11 +1,13 @@
 import { REASONS } from '../../lib/reasons';
 import type { CallSettings, RunDetail } from '../../lib/types';
+import { RunQualityCard } from './Quality';
 
-/** Final responses, why calls failed, the settings, and the exact command, for copying into a terminal. */
+/** Final responses, call quality, why calls failed, the settings, and the exact command, for copying into a terminal. */
 export function Overview({ run }: { run: RunDetail }) {
   return (
     <div className="dp-grid">
       <Codes codes={run.codes} pings={run.pings_answered ?? 0} />
+      <RunQualityCard quality={run.quality ?? null} calls={run.call_count} />
       <Failures failures={run.stats?.failures ?? {}} />
       <Settings run={run} />
       <section className="dp-card">

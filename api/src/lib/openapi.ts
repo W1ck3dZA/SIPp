@@ -19,10 +19,21 @@ type OpOptions = {
   global?: boolean;
   /** No token needed. */
   open?: boolean;
+  /** A file download of this media type instead of the JSON envelope. */
+  file?: string;
 };
 
 const ANY = { type: 'object', additionalProperties: true };
 const ref = (name: string) => ({ $ref: `#/components/responses/${name}` });
+
+/** The success response: the envelope, or a file of the given type. */
+const okOf = (summary: string, o: OpOptions) =>
+  o.file
+    ? {
+        description: summary,
+        content: { [o.file]: { schema: { type: 'string', format: 'binary' } } },
+      }
+    : okResponse(summary, o.data ?? ANY, { list: o.list });
 
 /** One documented operation: a plain-action summary, a tag, the envelope, the shared error responses. */
 export function op(summary: string, tag: string, o: OpOptions = {}): Operation {
@@ -49,7 +60,7 @@ export function op(summary: string, tag: string, o: OpOptions = {}): Operation {
       },
     }),
     responses: {
-      [o.status ?? 200]: okResponse(summary, o.data ?? ANY, { list: o.list }),
+      [o.status ?? 200]: okOf(summary, o),
       400: ref('BadRequest'),
       401: ref('Unauthorized'),
       403: ref('Forbidden'),

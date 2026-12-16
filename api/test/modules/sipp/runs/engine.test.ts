@@ -33,6 +33,15 @@ describe('SIPp command line', () => {
     expect(args).not.toContain('-i');
   });
 
+  it('tags Call-IDs with the run, so no two runs share one', () => {
+    const run = { role: 'uac' as const, settings: call, id: '0123456789abcdef0123456789abcdef' };
+    const args = buildArgs(run, PORTS, { sipIp: '' });
+    expect(args.join(' ')).toContain('-cid_str %u-0123456789ab@%s');
+    expect(buildArgs({ role: 'uac', settings: call }, PORTS, { sipIp: '' })).not.toContain(
+      '-cid_str',
+    );
+  });
+
   it('passes the SIP domain, the login and the list, and hides the password unless given', () => {
     const plain = buildArgs({ role: 'uac', settings: call }, PORTS, { sipIp: '' }).join(' ');
     expect(plain).toContain('-key domain 10.0.0.1:5060');

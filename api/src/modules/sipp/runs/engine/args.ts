@@ -81,7 +81,7 @@ function callExtras(s: CallSettings, password = HIDDEN): string[] {
  * Without a password the login's is shown hidden, for the command people see.
  */
 export function buildArgs(
-  run: Pick<Run, 'role' | 'settings'>,
+  run: Pick<Run, 'role' | 'settings'> & { id?: string },
   ports: Ports,
   o: EngineOptions,
   password?: string,
@@ -95,6 +95,9 @@ export function buildArgs(
       ...callExtras(s, password),
       ...rateArgs(s.rate),
       ...pairs({ '-m': s.total_calls, '-l': s.max_concurrent }),
+      // SIPp's Call-ID is <call>-<pid>@<ip>, and the pid repeats in a container: tag it with the run instead, so
+      // every run's Call-IDs are new (VoIPmonitor files each call under its Call-ID).
+      ...pairs({ '-cid_str': run.id ? `%u-${run.id.slice(0, 12)}@%s` : undefined }),
       '-aa',
       ...commonArgs(s, ports, o),
     ];
