@@ -11,6 +11,10 @@ type Props = {
   xFormat: (v: number) => string;
 };
 
+/** Labels near either edge line up with it, so none sticks out of the card. */
+const anchor = (at: number, width: number) =>
+  at < PAD.left + 20 ? 'start' : at > width - PAD.right - 20 ? 'end' : 'middle';
+
 /** Hairline gridlines with their values, the baseline one step darker, and the x labels below. */
 export function Axes({ width, height, y, yTicks, yFormat, x, xTicks, xFormat }: Props) {
   return (
@@ -30,7 +34,7 @@ export function Axes({ width, height, y, yTicks, yFormat, x, xTicks, xFormat }: 
         </g>
       ))}
       {xTicks.map((t) => (
-        <text key={t} x={x(t)} y={height - 8} textAnchor="middle">
+        <text key={t} x={x(t)} y={height - 8} textAnchor={anchor(x(t), width)}>
           {xFormat(t)}
         </text>
       ))}
