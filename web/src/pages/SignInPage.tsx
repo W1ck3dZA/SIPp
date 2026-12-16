@@ -31,7 +31,7 @@ export function SignInPage() {
       <span className="mark">
         <img src="/icon-192.png" alt="" />
       </span>
-      <h1>SIPp harness</h1>
+      <h1>Ladder</h1>
       <p className="s">Sign in to build scenarios and run calls from the lab.</p>
       <form onSubmit={submit} className="stack">
         <Credentials />

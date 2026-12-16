@@ -31,7 +31,7 @@ const BRAND = (
     <span className="mark">
       <img src="/icon-192.png" alt="" />
     </span>
-    <span className="t1">SIPp harness</span>
+    <span className="t1">Ladder</span>
   </>
 );
 
@@ -57,11 +57,11 @@ function Signed() {
             brand={BRAND}
             nav={nav}
             titles={TITLES}
-            fallbackTitle={DETAIL_TITLE[section] ?? 'SIPp harness'}
+            fallbackTitle={DETAIL_TITLE[section] ?? 'Ladder'}
             user={{ name: me.name, accountPath: '/account' }}
             onLogout={signOut}
             wide
-            product="SIPp harness"
+            product="Ladder"
           />
         }
       >

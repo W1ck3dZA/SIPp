@@ -1,6 +1,6 @@
 # sipp-api
 
-The API behind the SIPp harness portal. It signs people in, stores scenarios and media, starts and stops SIPp runs (calling out or answering), and reads SIPp's logs into calls, SIP ladders and statistics. It also serves the built portal. Callers are the portal and anyone scripting runs with an auth token.
+The API behind Ladder, the SIPp harness portal. It signs people in, stores scenarios and media, starts and stops SIPp runs (calling out or answering), and reads SIPp's logs into calls, SIP ladders and statistics. It also serves the built portal. Callers are the portal and anyone scripting runs with an auth token.
 
 ## Run it locally
 

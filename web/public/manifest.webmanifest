@@ -1,6 +1,6 @@
 {
-  "name": "SIPp harness",
-  "short_name": "SIPp",
+  "name": "Ladder",
+  "short_name": "Ladder",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

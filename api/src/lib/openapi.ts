@@ -62,7 +62,7 @@ export function op(summary: string, tag: string, o: OpOptions = {}): Operation {
 export function buildSpec(paths: Paths, version: string) {
   return {
     openapi: '3.1.0',
-    info: { title: 'SIPp harness API', version },
+    info: { title: 'Ladder API', version },
     components: {
       schemas: SHARED_SCHEMAS,
       responses: SHARED_RESPONSES,
