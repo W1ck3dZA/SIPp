@@ -1,0 +1,129 @@
+import { REASONS } from '../../lib/reasons';
+import type { RunDetail } from '../../lib/types';
+
+/** Final responses, why calls failed, the settings, and the exact command, for copying into a terminal. */
+export function Overview({ run }: { run: RunDetail }) {
+  return (
+    <div className="dp-grid">
+      <Codes codes={run.codes} />
+      <Failures failures={run.stats?.failures ?? {}} />
+      <Settings run={run} />
+      <section className="dp-card">
+        <h3 className="dp-h">Command</h3>
+        <p className="s sp-tight">Run from the run's own folder, where SIPp writes its logs.</p>
+        <Command text={run.command} />
+      </section>
+    </div>
+  );
+}
+
+function Codes({ codes }: { codes: Record<string, number> }) {
+  const rows = Object.entries(codes).sort(([a], [b]) => a.localeCompare(b));
+  return (
+    <section className="dp-card">
+      <h3 className="dp-h">Final responses</h3>
+      {rows.length === 0 ? (
+        <p className="s sp-tight">No calls logged yet.</p>
+      ) : (
+        <table className="rtable sp-table">
+          <thead>
+            <tr>
+              <th>Response</th>
+              <th className="num">Calls</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([code, n]) => (
+              <tr key={code}>
+                <td className="rt-title" data-label="Response">
+                  {code === 'none' ? 'No final response' : `${code} ${REASONS[Number(code)] ?? ''}`}
+                </td>
+                <td className="num" data-label="Calls">
+                  {n.toLocaleString('en-GB')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+const FAILURE_WORDS: Record<string, string> = {
+  unexpected_message: 'A message the scenario did not expect',
+  call_rejected: 'Rejected by the far end',
+  max_udp_retrans: 'No answer after retransmitting',
+  timeout_on_recv: 'Waited too long for a message',
+  timeout_on_send: 'Could not send in time',
+  cmd_not_sent: 'A command could not be sent',
+  regexp_doesnt_match: 'A captured header did not match',
+  regexp_hdr_not_found: 'A header to capture was missing',
+  outbound_congestion: 'Too many calls at once for the network',
+  call_rejected_by_rtp: 'Media failed',
+};
+
+function Failures({ failures }: { failures: Record<string, number> }) {
+  const rows = Object.entries(failures);
+  return (
+    <section className="dp-card">
+      <h3 className="dp-h">Why calls failed</h3>
+      {rows.length === 0 ? (
+        <p className="s sp-tight">No failures.</p>
+      ) : (
+        <dl className="kv sp-kv">
+          {rows.map(([k, n]) => [
+            <dt key={`${k}t`}>{n.toLocaleString('en-GB')}</dt>,
+            <dd key={`${k}d`}>{FAILURE_WORDS[k] ?? k.replace(/_/g, ' ')}</dd>,
+          ])}
+        </dl>
+      )}
+    </section>
+  );
+}
+
+function Settings({ run }: { run: RunDetail }) {
+  const s = run.settings;
+  const rows: [string, string | number][] =
+    'target_host' in s
+      ? [
+          ['Host', `${s.target_host}:${s.target_port}`],
+          ['Number', s.number],
+          ['Caller', s.caller],
+          ['Transport', s.transport.toUpperCase()],
+          ['Rate', `${s.rate} a second`],
+          ['Calls', s.total_calls],
+          ['At once', s.max_concurrent],
+          ['Stop after', `${s.max_duration_s} s`],
+        ]
+      : [
+          ['Port', s.listen_port],
+          ['Transport', s.transport.toUpperCase()],
+          ['Calls', s.total_calls || 'Until stopped'],
+          ['Stop after', `${s.max_duration_s} s`],
+        ];
+  return (
+    <section className="dp-card">
+      <h3 className="dp-h">Settings</h3>
+      <dl className="kv sp-kv">
+        {rows.map(([k, v]) => [<dt key={`${k}t`}>{k}</dt>, <dd key={`${k}d`}>{v}</dd>])}
+        {run.exit_code !== null && [<dt key="et">Exit code</dt>, <dd key="ed">{run.exit_code}</dd>]}
+      </dl>
+    </section>
+  );
+}
+
+/** Each argument stays on one line; the text copies exactly as written. */
+function Command({ text }: { text: string }) {
+  const parts = text.split(' ');
+  return (
+    <pre className="sp-pre sp-cmd txt-mono">
+      {parts.map((part, i) => (
+        <span key={i}>
+          <span className="sp-arg">{part}</span>
+          {i < parts.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </pre>
+  );
+}

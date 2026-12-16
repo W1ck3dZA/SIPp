@@ -1,1 +1,58 @@
-# SIPp
+# SIPp harness
+
+SIPp with a web portal for building and running SIP test calls from a lab VM. The harness handles both sides of a call: it can place calls to any host (UAC), and it can answer calls on a port (UAS) so a PBX or carrier can call it.
+
+- **Scenarios:** build them as steps (send INVITE, expect 200, play audio, pause, hang up) or write SIPp XML directly. Scenarios built from steps show the XML they produce.
+- **Runs:** pick a scenario, a target or listening port, a rate and a call count. The run page shows live progress, each call with its SIP ladder and full messages, final response codes, why calls failed, SIPp's own output, and the exact command so you can repeat it in a terminal.
+- **Media:** upload audio. It is converted to 8 kHz G.711 (A-law or µ-law) for SIPp to play as RTP.
+- **Team:** sign-in accounts with two roles. Admins manage people; users build and run.
+
+The XML scenarios and audio that used to live at the top of this repo are in `scenarios/imported/` and `media/`, and are loaded into the portal on first start.
+
+## Run it on a lab VM
+
+```bash
+cp .env.example .env    # set SIPP_API_SIP_IP to the VM's address and the first admin's password
+docker compose up -d --build
+```
+
+Then open `http://<vm>:3000` and sign in as the admin from `.env`. Change that password under My account.
+
+The container uses **host networking**. SIPp has to send and receive SIP and RTP on the VM's own address, on ports chosen for each run, and write that address into Via, Contact and SDP. Behind a Docker bridge it would be hidden by NAT. Because of this, the service joins no Docker network, which is an intended exception to our usual `local-bridge` rule.
+
+Ports used on the VM:
+
+| What | Port |
+| --- | --- |
+| Portal and API | `SIPP_API_PORT`, default 3000 |
+| SIP, per run | 15060 + slot (or the listening port you choose for a UAS run) |
+| RTP, per run | from 20000, 400 ports per slot |
+| SIPp control, per run | 8900 + slot |
+
+Data (the database, run folders with SIPp's logs, uploaded media and a self-signed TLS certificate for TLS calls) is kept in the `sipp-harness-data` volume.
+
+**Warning:** calls go to whatever host you give. If that host routes to a carrier or a public number, the calls are real and can be billed. The portal says so beside the Start button. Never point load at production.
+
+## Layout
+
+| Folder | What |
+| --- | --- |
+| `api/` | The API (Fastify, TypeScript, SQLite). It runs SIPp, reads its logs and serves the portal. See `api/README.md`. |
+| `web/` | The portal (React, Vite, TypeScript). |
+| `scenarios/imported/` | SIPp XML scenarios loaded on first start. |
+| `media/` | Audio and pcap files loaded on first start. |
+| `docker/` | The container's start script. |
+| `Dockerfile`, `compose.yaml` | Builds SIPp 3.8.0 from its release (TLS and pcap play), the portal and the API, in one image. |
+
+## Work on it
+
+```bash
+cd api && cp .env.example .env && npm install && npm run dev     # API on :3000, needs sipp and ffmpeg on PATH
+cd web && npm install && npm run dev                              # portal on :5173, proxies /v2 to the API
+```
+
+Both have `lint`, `typecheck`, `format` and `build` scripts; the API also has `test`.
+
+## Next
+
+Planned for a second phase: a Load tests area (busybox), CSV injection files for per-call numbers, DTMF steps, and comparing two runs.

@@ -1,0 +1,126 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildArgs } from '../../../../src/modules/sipp/runs/engine/args.js';
+import {
+  createMessageReader,
+  parseLog,
+} from '../../../../src/modules/sipp/runs/engine/messages.js';
+import { statusOf } from '../../../../src/modules/sipp/runs/engine/process.js';
+import { readStats } from '../../../../src/modules/sipp/runs/engine/stats.js';
+
+const FIXTURES = join(import.meta.dirname, '../../../fixtures');
+const PORTS = { sip: 15061, media: 20400, control: 8901 };
+const call = {
+  transport: 'udp' as const,
+  target_host: '10.0.0.1',
+  target_port: 5060,
+  number: '100',
+  caller: '200',
+  rate: 0.5,
+  total_calls: 5,
+  max_concurrent: 2,
+  max_duration_s: 60,
+};
+
+describe('SIPp command line', () => {
+  it('stretches the period for less than one call a second', () => {
+    const args = buildArgs({ role: 'uac', settings: call }, PORTS, { sipIp: '' });
+    expect(args.join(' ')).toContain('-r 1 -rp 2000');
+    expect(args[0]).toBe('10.0.0.1:5060');
+    expect(args).toContain('-aa');
+    expect(args).not.toContain('-i');
+  });
+
+  it('answers on the chosen port, without -aa, and for ever when total_calls is 0', () => {
+    const args = buildArgs(
+      {
+        role: 'uas',
+        settings: { transport: 'tls', listen_port: 5110, total_calls: 0, max_duration_s: 60 },
+      },
+      PORTS,
+      { sipIp: '10.0.0.9', tlsCert: '/c.pem', tlsKey: '/k.pem' },
+    ).join(' ');
+    expect(args).toContain('-p 5110');
+    expect(args).toContain('-t l1');
+    expect(args).toContain('-tls_cert /c.pem -tls_key /k.pem');
+    expect(args).toContain('-i 10.0.0.9');
+    expect(args).not.toContain('-aa');
+    expect(args).not.toContain('-m ');
+  });
+});
+
+describe('exit codes', () => {
+  it.each([
+    [0, false, 'passed'],
+    [1, false, 'failed_calls'],
+    [97, true, 'stopped'],
+    [0, true, 'stopped'],
+    [null, true, 'stopped'],
+    [255, false, 'error'],
+    [254, false, 'error'],
+  ] as const)('%s (stop asked: %s) is %s', (code, stop, status) => {
+    expect(statusOf(code, stop)).toBe(status);
+  });
+});
+
+describe('message log', () => {
+  const log = readFileSync(join(FIXTURES, 'messages.log'), 'utf8');
+
+  it('splits the log into messages with direction and first line', () => {
+    const messages = parseLog(log);
+    expect(messages).toHaveLength(21);
+    expect(messages[0]).toMatchObject({
+      direction: 'sent',
+      transport: 'UDP',
+      first_line: 'INVITE sip:27820000001@127.0.0.1:5110 SIP/2.0',
+    });
+    expect(messages[0]!.time).toMatch(/Z$/);
+    expect(messages[1]!.direction).toBe('received');
+  });
+
+  it('groups messages into calls and summarises each', () => {
+    const { calls, order } = createMessageReader()(join(FIXTURES, 'messages.log'));
+    expect(order).toHaveLength(3);
+    const first = calls.get(order[0]!)!.summary;
+    expect(first).toMatchObject({
+      method: 'INVITE',
+      from: '27110000000',
+      to: '27820000001',
+      final_code: 200,
+      outcome: 'answered',
+      message_count: 7,
+    });
+    expect(first.id).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it('reads nothing from a run that has not logged yet', () => {
+    expect(createMessageReader()(join(FIXTURES, 'missing.log')).order).toEqual([]);
+  });
+});
+
+describe('statistics', () => {
+  it("reads SIPp's cumulative counters and durations", () => {
+    const stats = readStats(join(FIXTURES, 'stats.csv'))!;
+    expect(stats).toMatchObject({ created: 3, successful: 3, failed: 0, current: 0, failures: {} });
+    expect(stats.elapsed_s).toBeGreaterThan(20);
+    expect(stats.response_time_ms).toBeGreaterThan(0);
+  });
+
+  it('is undefined before SIPp writes a row', () => {
+    expect(readStats(join(FIXTURES, 'missing.csv'))).toBeUndefined();
+  });
+});
+
+describe('ladder timings', () => {
+  it('gives UTC times to the second and millisecond offsets within each call', () => {
+    const { calls, order } = createMessageReader()(join(FIXTURES, 'messages.log'));
+    const messages = calls.get(order[1]!)!.messages;
+    expect(messages[0]).toMatchObject({ offset_ms: 0 });
+    expect(messages[0]!.time).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+    const offsets = messages.map((m) => m.offset_ms);
+    expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
+    expect(offsets.at(-1)).toBeGreaterThan(1000); // the call lasts several seconds
+    expect(messages.every((m) => !m.text.includes('\r'))).toBe(true);
+  });
+});

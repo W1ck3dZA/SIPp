@@ -1,0 +1,25 @@
+# SIPp harness on a lab VM.
+#
+# Host networking is a deliberate exception to the local-bridge rule: SIPp must send and receive
+# SIP and RTP on the VM's own address, on ports chosen per run (SIP from 15060, RTP from 20000),
+# and put that address in Via, Contact and SDP. A bridge network would hide it behind NAT.
+# So this service joins no Docker network, and the portal listens on SIPP_API_PORT on the VM.
+services:
+  harness:
+    build: .
+    image: sipp-harness:latest
+    container_name: sipp-harness
+    network_mode: host
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # The VM's address that far ends should reach. Set it in .env.
+      SIPP_API_SIP_IP: ${SIPP_API_SIP_IP:-}
+    volumes:
+      - data:/var/lib/sipp-harness
+
+volumes:
+  data:
+    name: sipp-harness-data

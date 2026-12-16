@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Every app is used from an iPhone Home Screen icon. Keep every line of this head; see "Phones and the Home
+         Screen" in references/system.md. Change only the name, title and icon paths. -->
+    <!-- viewport-fit=cover turns on env(safe-area-inset-*), which the header and bottom bar pad by. maximum-scale=1
+         stops iOS zooming in on its own and carrying the zoom to the next page; people can still pinch-zoom. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover"
+    />
+    <!-- Filled from the header colour (--hbg) by watchBrowserChrome() in theme.ts. -->
+    <meta name="theme-color" content="" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- "default", never black-translucent: iOS keeps the status bar solid in the header colour and starts the page
+         below it. With black-translucent, iOS 26 fades the header under the clock. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="SIPp" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icon-64.png" />
+    <!-- 180px on a solid background: iOS turns transparency black. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <script>
+      // A forced theme is set before first paint, so dark mode never flashes light.
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+    <title>SIPp harness</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

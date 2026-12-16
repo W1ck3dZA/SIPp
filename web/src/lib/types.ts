@@ -1,0 +1,156 @@
+export type Role = 'uac' | 'uas';
+export type Codec = 'pcma' | 'pcmu';
+export type Mode = 'steps' | 'xml';
+export const METHODS = [
+  'INVITE',
+  'ACK',
+  'BYE',
+  'CANCEL',
+  'OPTIONS',
+  'INFO',
+  'UPDATE',
+  'REGISTER',
+] as const;
+export type Method = (typeof METHODS)[number];
+
+export type Step =
+  | {
+      type: 'send_request';
+      method: Method;
+      sdp?: boolean;
+      same_transaction?: boolean;
+      headers?: string;
+    }
+  | { type: 'send_response'; code: number; reason?: string; sdp?: boolean; headers?: string }
+  | { type: 'expect_response'; code: number; optional?: boolean; next?: string }
+  | { type: 'expect_request'; method: Method; optional?: boolean; next?: string }
+  | { type: 'pause'; ms: number; max_ms?: number }
+  | { type: 'play_audio'; media: string }
+  | { type: 'label'; id: string };
+export type StepType = Step['type'];
+
+export type ScenarioSummary = {
+  id: string;
+  name: string;
+  role: Role;
+  mode: Mode;
+  description: string;
+  updated: string;
+  step_count: number;
+};
+export type Scenario = Omit<ScenarioSummary, 'step_count'> & {
+  codec: Codec;
+  steps: Step[];
+  xml: string;
+  created: string;
+};
+export type ScenarioInput = Pick<
+  Scenario,
+  'name' | 'role' | 'description' | 'mode' | 'codec' | 'steps' | 'xml'
+>;
+
+export type Media = {
+  id: string;
+  name: string;
+  kind: 'wav' | 'pcap';
+  size: number;
+  created: string;
+};
+
+export type Transport = 'udp' | 'tcp' | 'tls';
+export type CallSettings = {
+  transport: Transport;
+  target_host: string;
+  target_port: number;
+  number: string;
+  caller: string;
+  rate: number;
+  total_calls: number;
+  max_concurrent: number;
+  max_duration_s: number;
+};
+export type AnswerSettings = {
+  transport: Transport;
+  listen_port: number;
+  total_calls: number;
+  max_duration_s: number;
+};
+
+export type RunStatus =
+  'running' | 'stopping' | 'passed' | 'failed_calls' | 'stopped' | 'error' | 'interrupted';
+export type Run = {
+  id: string;
+  scenario_id: string;
+  scenario_name: string;
+  role: Role;
+  status: RunStatus;
+  settings: CallSettings | AnswerSettings;
+  user_id: string;
+  user_name: string;
+  slot: number;
+  created: string;
+  ended: string | null;
+  exit_code: number | null;
+  error: string | null;
+};
+export type RunStats = {
+  elapsed_s: number;
+  created: number;
+  current: number;
+  successful: number;
+  failed: number;
+  call_rate: number;
+  retransmissions: number;
+  response_time_ms: number;
+  call_length_ms: number;
+  failures: Record<string, number>;
+};
+export type RunDetail = Run & {
+  stats: RunStats | null;
+  codes: Record<string, number>;
+  call_count: number;
+  command: string;
+};
+
+export type CallSummary = {
+  id: string;
+  call_id: string;
+  started: string;
+  ended: string;
+  method: string;
+  from: string;
+  to: string;
+  final_code: number | null;
+  outcome: 'answered' | 'failed' | 'no_answer';
+  message_count: number;
+};
+export type SipMessage = {
+  time: string;
+  offset_ms: number;
+  direction: 'sent' | 'received';
+  transport: string;
+  first_line: string;
+  text: string;
+};
+export type CallDetail = CallSummary & { messages: SipMessage[] };
+export type RunLogs = { output: string; errors: string; scenario: string };
+
+export type Limits = {
+  max_rate: number;
+  max_calls: number;
+  max_concurrent: number;
+  max_duration_s: number;
+  max_parallel_runs: number;
+  sip_port_base: number;
+};
+
+export type PrivLevel = 'admin' | 'user';
+export type User = {
+  id: string;
+  email: string;
+  name: string;
+  priv_level: PrivLevel;
+  created: string;
+  updated: string;
+};
+export type Identity = { account_id: string; user_id: string; priv_level: PrivLevel; name: string };
