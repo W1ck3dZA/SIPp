@@ -22,7 +22,6 @@ export function fakeEngine(runsDir: string) {
     dir: (id) => join(runsDir, id),
     isLive: (id) => live.has(id),
     count: () => live.size,
-    command: (run) => `sipp slot ${run.slot}`,
     start: (run, files, onExit) => void live.set(run.id, { run, xml: files.xml, files, onExit }),
     stop: (id) => (live.has(id) ? (stopped.push(id), true) : false),
     stopAll: () => live.size,

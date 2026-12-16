@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { Run } from '../types.js';
-import { buildArgs, commandLine, MEDIA_BLOCK, type EngineOptions, type Ports } from './args.js';
+import { buildArgs, MEDIA_BLOCK, type EngineOptions, type Ports } from './args.js';
 import { spawnRun, stopProcess, type ExitResult, type Live } from './process.js';
 
 export type { ExitResult } from './process.js';
@@ -34,8 +34,6 @@ export function createEngine(cfg: EngineConfig) {
     dir,
     isLive: (id: string) => live.has(id),
     count: () => live.size,
-    command: (run: Pick<Run, 'role' | 'settings' | 'slot'>) =>
-      commandLine('sipp', buildArgs(run, ports(run.slot), cfg)),
 
     /** Write the scenario (and list), start SIPp in the run's folder, and call onExit once it ends. */
     start(run: Run, files: RunFiles, onExit: (r: ExitResult) => void): void {

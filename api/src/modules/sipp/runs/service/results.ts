@@ -64,7 +64,6 @@ export function createResults(engine: Engine, quality: QualityService | null) {
         codes: countCodes(summaries),
         call_count: calls.size,
         pings_answered: pings,
-        command: engine.command(run),
         quality: await runQuality(quality, run, ids),
       };
     },
