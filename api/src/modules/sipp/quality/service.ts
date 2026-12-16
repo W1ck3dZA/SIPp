@@ -1,32 +1,12 @@
 import { ApiError } from '../../../core/api.js';
 import { spoolFiles } from './files.js';
-import type { CallQuality, CdrRow, CdrSource, RunQuality } from './types.js';
+import type { CallQuality, CdrRow, CdrSource } from './types.js';
 
 const DAY = 24 * 3600 * 1000;
 const CACHE_MS = 10_000;
-/** Below this MOS people start to notice; the usual line for "poor". */
-const POOR = 3.6;
 
 type RunTimes = { id: string; created: string; ended: string | null };
 type Cached = { at: number; rows: Map<string, CdrRow> };
-
-/** The worse of the two directions that carried audio. */
-const worst = (q: CallQuality) => {
-  const scores = [q.caller_to_callee.mos, q.callee_to_caller.mos].filter((m) => m !== null);
-  return scores.length ? Math.min(...scores) : null;
-};
-
-export function summarise(calls: CallQuality[]): RunQuality {
-  const scores = calls.map(worst).filter((m): m is number => m !== null);
-  const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
-  return {
-    captured: calls.length,
-    with_audio: scores.length,
-    mos_avg: avg === null ? null : Math.round(avg * 100) / 100,
-    mos_min: scores.length ? Math.min(...scores) : null,
-    poor: scores.filter((m) => m < POOR).length,
-  };
-}
 
 /** Call quality from VoIPmonitor: CDRs matched to a run's calls by Call-ID, and the audio and pcap it kept. */
 export function createQualityService(source: CdrSource, spool: string) {
@@ -49,6 +29,11 @@ export function createQualityService(source: CdrSource, spool: string) {
   }
 
   const one = async (run: RunTimes, callId: string) => (await rows(run, [callId])).get(callId);
+  /** Something read from the call's files, or null when VoIPmonitor has no record of the call. */
+  async function withRow<T>(run: RunTimes, callId: string, read: (r: CdrRow) => T | null) {
+    const r = await one(run, callId);
+    return r ? read(r) : null;
+  }
 
   return {
     async calls(run: RunTimes, callIds: string[]): Promise<Map<string, CallQuality>> {
@@ -59,14 +44,9 @@ export function createQualityService(source: CdrSource, spool: string) {
       const r = await one(run, callId);
       return r ? files.describe(r) : null;
     },
-    async audio(run: RunTimes, callId: string): Promise<string | null> {
-      const r = await one(run, callId);
-      return r ? files.audio(r) : null;
-    },
-    async pcap(run: RunTimes, callId: string): Promise<Buffer | null> {
-      const r = await one(run, callId);
-      return r ? files.pcap(r) : null;
-    },
+    audio: (run: RunTimes, callId: string) => withRow(run, callId, files.audio),
+    pcap: (run: RunTimes, callId: string) => withRow(run, callId, files.pcap),
+    timeline: (run: RunTimes, callId: string) => withRow(run, callId, files.timeline),
     close: () => source.close(),
   };
 }

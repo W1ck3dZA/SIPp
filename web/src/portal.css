@@ -384,3 +384,160 @@
 .modal .btn {
   gap: 8px;
 }
+
+/* Charts: thin marks on hairlines, our chart palette, a floating readout. */
+.ch {
+  position: relative;
+}
+.ch svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.ch svg:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.ch svg text {
+  fill: var(--mute);
+  font-size: 11px;
+}
+.ch-grid {
+  stroke: var(--line);
+}
+.ch-axis,
+.ch-cross {
+  stroke: var(--line2);
+}
+.ch-ref {
+  stroke: var(--waf);
+  stroke-width: 1;
+}
+.ch-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ch-dot {
+  fill: var(--s1);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.ch-dot.on {
+  stroke: var(--fg);
+}
+.ch-pick {
+  cursor: pointer;
+}
+.ch-busy .ch svg {
+  opacity: 0.6;
+}
+.ch-tip {
+  position: absolute;
+  z-index: 2;
+  min-width: 140px;
+  max-width: 220px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  font-size: 12px;
+}
+.ch-tip p {
+  margin: 0;
+}
+.ch-tip-t {
+  color: var(--mute);
+  margin-bottom: 4px !important;
+}
+.ch-tip-r span {
+  color: var(--mute);
+}
+.ch-key {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+.ch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--mute);
+}
+.ch-hd {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.ch-swap {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.ch-wide {
+  grid-column: 1 / -1;
+}
+.ch-table {
+  max-height: 360px;
+  overflow-y: auto;
+}
+.ch-call {
+  margin-top: 16px;
+}
+.ch-call .dp-card {
+  padding: 0;
+  border: 0;
+}
+.ch-bars {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-bars li {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.ch-bar-l .s {
+  display: block;
+  font-size: 12px;
+}
+.ch-bar-t {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ch-bar-t i {
+  display: block;
+  height: 16px;
+  min-width: 2px;
+  max-width: calc(100% - 72px);
+  border-radius: 0 4px 4px 0;
+  background: var(--s1);
+}
+.ch-bar-t b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .ch-bars li {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}

@@ -70,6 +70,12 @@ export function createRunHandlers(service: RunService) {
       assertId(req.params.callId, 'call_id');
       return success(req, reply, await service.call(runId(req), req.params.callId));
     },
+    quality: async (req: Req, reply: Reply) =>
+      success(req, reply, await service.quality(runId(req))),
+    async timeline(req: Req, reply: Reply) {
+      assertId(req.params.callId, 'call_id');
+      return success(req, reply, await service.timeline(runId(req), req.params.callId));
+    },
     audio: async (req: Req, reply: Reply) => capture(service, req, reply, 'audio'),
     pcap: async (req: Req, reply: Reply) => capture(service, req, reply, 'pcap'),
   };

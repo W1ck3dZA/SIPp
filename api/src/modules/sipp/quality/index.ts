@@ -2,7 +2,7 @@ import { createCdrSource } from './repository.js';
 import { createQualityService, type QualityService } from './service.js';
 import type { CdrSource } from './types.js';
 
-export { callQuality, runQuality } from './views.js';
+export { callQuality, runQuality, runQualityList } from './views.js';
 export type { QualityService } from './service.js';
 
 /** Call quality from VoIPmonitor (or the CDRs given, in tests), or null when no database is configured. */
