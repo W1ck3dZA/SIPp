@@ -5,3 +5,4 @@ data/
 .env
 *.log
 .DS_Store
+!api/test/fixtures/*.log
