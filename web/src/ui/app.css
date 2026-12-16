@@ -1,0 +1,543 @@
+/*
+ * UI standard: app surface. Tokens, base, shell and components.
+ * Copy unchanged into a new project, then change ONLY the BRAND block (the accent tokens) and the logo.
+ * Rules and reasons: references/system.md. Staff and back-office screens add admin.css on top of this file.
+ * Every colour below is a token; raw hex belongs in the token blocks and the logo, nowhere else.
+ * Each token is defined in three places: :root (light), :root[data-theme='dark'], and the
+ * prefers-color-scheme block that serves "system" when the user has not forced a theme.
+ */
+
+:root {
+  /* ---- BRAND: the only block that changes per product. The shipped values are Cloudvoice blue. ---- */
+  --accent: #1142a8;       /* brand colour for links, marks and focus accents */
+  --accent-ink: #0d3486;   /* text on --accent-bg */
+  --accent-bg: #e2eafb;    /* tint behind the active nav item and selected rows */
+  /* Light mode primary buttons are near-black. Dark mode buttons use the brand: */
+  --accent-btn: #2c63d6; --accent-btnfg: #ffffff;
+  /* ---- end BRAND ---- */
+
+  --bg: #f4f5f7; --card: #ffffff; --soft: #f3f5f7; --line: #e6e9ed; --line2: #d5dae0;
+  --fg: #0b1118; --mute: #5b6573; --btn: #0b1118; --btnfg: #ffffff;
+  --okb: #ddf5e4; --okf: #11662b; --wab: #fdebd3; --waf: #7a3e00; --bdb: #fbe0e0; --bdf: #8f1d1d;
+  --inb: #e1ecfb; --inf: #1c4a8f; --mub: #eef0f3; --muf: #3a4452;
+  --navon: #0b1118; --nib: var(--accent-bg); --hero: #0b1118; --herofg: #ffffff; --herom: #b8c2cc;
+  --hbg: #ffffff; --hfg: #0b1118; --hr: 0px; --hsh: 0 2px 12px rgba(11, 17, 24, 0.08);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #4a3aa7; --s8: #e34948;
+  --shadow: 0 1px 2px rgba(11, 17, 24, 0.04), 0 12px 32px -12px rgba(11, 17, 24, 0.18);
+  --scrim: rgba(11, 17, 24, 0.5);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Select chevron: a 1.8px line icon drawn in --mute. It lives in a token so it can follow the theme. */
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6573' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --accent: #4f86f0; --accent-ink: #a9c4ff; --accent-bg: #142a52;
+  --bg: #0a0f14; --card: #121920; --soft: #1a232c; --line: #1f2a34; --line2: #2b3844;
+  --fg: #f2f5f7; --mute: #9aa6b2; --btn: var(--accent-btn); --btnfg: var(--accent-btnfg);
+  --okb: #12351f; --okf: #7be59a; --wab: #3a2a10; --waf: #f5c478; --bdb: #3e1717; --bdf: #ff9c9c;
+  --inb: #14283f; --inf: #8dbbf5; --mub: #1f2a34; --muf: #b8c2cc;
+  --navon: var(--accent-ink); --nib: var(--accent-bg); --hero: var(--accent-btn); --herofg: #ffffff; --herom: #e6edfd;
+  --hbg: var(--accent-btn); --hfg: #ffffff; --hr: 28px; --hsh: none;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(0, 0, 0, 0.7);
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa6b2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --accent: #4f86f0; --accent-ink: #a9c4ff; --accent-bg: #142a52;
+    --bg: #0a0f14; --card: #121920; --soft: #1a232c; --line: #1f2a34; --line2: #2b3844;
+    --fg: #f2f5f7; --mute: #9aa6b2; --btn: var(--accent-btn); --btnfg: var(--accent-btnfg);
+    --okb: #12351f; --okf: #7be59a; --wab: #3a2a10; --waf: #f5c478; --bdb: #3e1717; --bdf: #ff9c9c;
+    --inb: #14283f; --inf: #8dbbf5; --mub: #1f2a34; --muf: #b8c2cc;
+    --navon: var(--accent-ink); --nib: var(--accent-bg); --hero: var(--accent-btn); --herofg: #ffffff; --herom: #e6edfd;
+    --hbg: var(--accent-btn); --hfg: #ffffff; --hr: 28px; --hsh: none;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+    --scrim: rgba(0, 0, 0, 0.7);
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa6b2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Layout tokens: how wide a page may grow ----------
+   Phones and laptops fill the window. From 1280px the limits grow with the viewport (vw) between a floor and a
+   ceiling, so a 2560px or ultrawide monitor is used instead of leaving a narrow column in the middle, while rows
+   and cards still never get too long to scan. These are not colours, so they are defined once, not per theme.
+     --content-max       app pages (.content)
+     --content-wide-max  admin tables and ledgers (.content.wide)
+     --form-max          settings-style pages (.page-form): fields never stretch to fill a wide screen */
+:root {
+  --gutter: 16px;
+  --content-max: 980px;
+  --content-wide-max: 1240px;
+  --form-max: 820px;
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 28px;
+    --content-max: clamp(1320px, 82vw, 2560px);
+    --content-wide-max: clamp(1440px, 90vw, 2400px);
+    --form-max: clamp(1080px, 44vw, 1320px);
+  }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--inf); outline-offset: 2px; }
+::selection { background: var(--accent-bg); color: var(--fg); }
+input, textarea { caret-color: var(--accent); }
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--fg); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Shell: icon bottom bar on phones, sidebar from 900px ---------- */
+.shell { min-height: 100%; display: flex; flex-direction: column; }
+.hdr {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 12px 16px;
+  /* The bar's colour and rounded corners sit on ::before, over a square canvas-coloured box,
+     so the page scrolling up behind the header never shows through the corners. */
+  background: var(--bg); color: var(--hfg);
+}
+.hdr::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--hbg); border-radius: 0 0 var(--hr) var(--hr); box-shadow: var(--hsh);
+}
+.hdr h1 { margin: 0; font-size: 18px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.content { flex: 1; width: 100%; max-width: var(--content-max); margin: 0 auto; padding: 16px var(--gutter) calc(96px + env(safe-area-inset-bottom)); }
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line);
+}
+.nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; font-size: 11px; font-weight: 600; color: var(--mute); }
+.nav a.active { color: var(--navon); }
+.nav .ni { display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px; }
+/* Phones: icons only. The label stays in the accessibility tree, clipped out of sight. */
+@media (max-width: 899px) {
+  .nav { padding-top: 8px; }
+  .nav a { min-height: 48px; }
+  .nav .ni { width: min(60px, 100%); height: 36px; border-radius: 18px; }
+  .nav .nl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.nav a.active .ni { background: var(--nib); }
+.side { display: contents; }
+.brand, .side-foot, .nav-sub { display: none; }
+@media (min-width: 900px) {
+  .shell { flex-direction: row; }
+  .side { display: flex; flex-direction: column; gap: 4px; width: 248px; flex: none; padding: 20px 14px; background: var(--card); border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; }
+  .side-foot { display: block; margin-top: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-size: 20px; font-weight: 700; }
+  .nav { position: static; display: flex; flex-direction: column; padding: 0; border: 0; background: transparent; gap: 4px; }
+  .nav a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 14px; }
+  .nav a.active { background: var(--nib); }
+  .nav .ni, .nav a.active .ni { width: auto; height: auto; background: transparent; }
+  /* A group with sub-items: the parent stays plain, the open section carries the highlight. */
+  .nav-grp { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--mute); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .nav-grp:hover { background: var(--soft); color: var(--fg); }
+  .nav-grp.here { color: var(--fg); }
+  .nav-grp .ni { display: flex; }
+  .nav-grp .nl { flex: 1; }
+  .nav-chev { display: flex; transition: transform 150ms ease; }
+  .nav-grp[aria-expanded='true'] .nav-chev { transform: rotate(90deg); }
+  .nav-sub { display: flex; flex-direction: column; gap: 2px; margin: 0 0 4px 23px; padding-left: 12px; border-left: 1px solid var(--line); }
+  .nav .nav-sub a { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: var(--mute); }
+  .nav .nav-sub a:hover { color: var(--fg); }
+  .nav .nav-sub a.active { background: var(--nib); color: var(--navon); }
+  .nav-dot { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--waf); }
+  .main { flex: 1; min-width: 0; }
+  .hdr { border-radius: 0; background: var(--card); color: var(--fg); box-shadow: none; border-bottom: 1px solid var(--line); }
+  .hdr::before { display: none; }
+  .content { padding-bottom: 32px; }
+}
+.mark { flex: none; display: inline-flex; width: 34px; height: 34px; }
+.mark img { width: 100%; height: 100%; object-fit: contain; }
+.mark-dark { display: none; }
+:root[data-theme='dark'] .mark-light { display: none; }
+:root[data-theme='dark'] .mark-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .mark-light { display: none; }
+  :root:not([data-theme]) .mark-dark { display: block; }
+}
+.me-link { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px; border-radius: 12px; color: var(--mute); }
+.me-link.active { background: var(--nib); color: var(--fg); }
+@media (hover: hover) and (pointer: fine) { .me-link:hover { background: var(--nib); color: var(--fg); } }
+.me-av { flex: none; width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--soft); font-size: 12px; font-weight: 700; color: var(--fg); }
+.me-text { display: flex; flex-direction: column; min-width: 0; font-size: 12px; }
+.me-name { font-size: 13px; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobile-only { display: inline-flex; }
+.desktop-only { display: none !important; }
+@media (min-width: 900px) { .mobile-only { display: none !important; } .desktop-only { display: flex !important; } }
+
+/* ---------- Layout helpers and text ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.grow { flex: 1; min-width: 0; }
+.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s { font-size: 12px; color: var(--mute); }
+.t1 { font-size: 15px; font-weight: 700; }
+.h2 { font-size: 16px; font-weight: 700; margin: 20px 4px 10px; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; gap: 12px; padding: 12px 14px; align-items: center; }
+.line { min-height: 54px; border-bottom: 1px solid var(--line); }
+.line:last-child { border-bottom: 0; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 20px; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+/* The one hero figure per page, tied to the page's job. */
+.hero { padding: 18px; border-radius: 20px; background: var(--hero); color: var(--herofg); }
+.hero .lbl { font-size: 13px; font-weight: 600; color: var(--herom); }
+.hero .big { margin-top: 4px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat .n { font-size: 22px; font-weight: 700; }
+.cols-2 { display: flex; flex-direction: column; gap: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid var(--line2); border-top-color: var(--fg); animation: spin 0.9s linear infinite; }
+
+/* ---------- Status ---------- */
+.pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ok { background: var(--okb); color: var(--okf); } .wa { background: var(--wab); color: var(--waf); }
+.bd { background: var(--bdb); color: var(--bdf); } .in { background: var(--inb); color: var(--inf); } .mu { background: var(--mub); color: var(--muf); }
+.err { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bdb); color: var(--bdf); font-size: 14px; }
+.note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--okb); color: var(--okf); font-size: 14px; }
+.outcome { padding: 12px 14px; border-radius: 12px; background: var(--okb); color: var(--okf); font-size: 14px; }
+.outcome.wait { background: var(--wab); color: var(--waf); }
+.hint { margin: 8px 4px 0; font-size: 13px; line-height: 1.45; color: var(--mute); }
+.t-bad { color: var(--bdf); }
+
+/* ---------- Buttons, links, chips ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--btn); color: var(--btnfg); font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; transition: transform 120ms var(--ease-out); }
+.btn:active { transform: scale(0.98); }
+.btn.o { background: transparent; color: var(--fg); border: 1.5px solid var(--line2); }
+.btn.sm { height: 44px; width: auto; font-size: 14px; border-radius: 12px; }
+.btn.danger { background: var(--bdf); color: var(--bg); }
+.btn.o.danger-o { color: var(--bdf); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; cursor: pointer; }
+.iconbtn.on { background: var(--nib); }
+/* Refresh: a dot when a new release is deployed (accent in light, white in dark, ringed in the header colour). */
+.iconbtn.refresh { position: relative; }
+.upd-dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--hbg); }
+:root[data-theme='dark'] .upd-dot { background: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .upd-dot { background: #fff; } }
+@media (min-width: 900px) { .upd-dot { box-shadow: 0 0 0 2px var(--card); } :root[data-theme='dark'] .upd-dot { background: var(--accent); } }
+@media (min-width: 900px) and (prefers-color-scheme: dark) { :root:not([data-theme]) .upd-dot { background: var(--accent); } }
+/* Lost connection: a warning strip at the top of the page while offline, briefly green once it is back. */
+.conn-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--wab); color: var(--waf); font-size: 14px; font-weight: 600; }
+.conn-note.ok { background: var(--okb); color: var(--okf); }
+.app-ver { margin-top: 8px; padding: 0 8px; font-size: 12px; color: var(--mute); }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--inf); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn.danger { color: var(--bdf); }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+.chip { flex: none; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line2); background: var(--card); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.chip.on { background: var(--btn); color: var(--btnfg); border-color: var(--btn); }
+.chip.bad { border-color: var(--bdf); }
+.chip-n { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: var(--soft); color: var(--mute); }
+.chip.on .chip-n { background: color-mix(in srgb, var(--btnfg) 20%, transparent); color: inherit; }
+/* Filters that wrap within the page instead of scrolling off its edge (every option stays in view). */
+/* margin-inline only: undoes the scrolling row's bleed, but leaves block margins to the layout (margin: 0 here used to beat them). */
+.chips.chips-wrap { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; }
+.chips-wrap .chip { height: 40px; padding: 0 16px; }
+@media (max-width: 640px) { .chips-wrap { gap: 6px; } .chips-wrap .chip { height: 36px; padding: 0 13px; font-size: 13px; } }
+.seg-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+.seg-tabs button, .seg-tabs a { flex: 1; display: flex; align-items: center; justify-content: center; height: 36px; border: 0; border-radius: 9px; background: none; color: var(--mute); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.seg-tabs a.on, .seg-tabs button.on { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(11, 17, 24, 0.08); }
+
+/* ---------- Forms ---------- */
+.field { display: block; }
+.field > span { display: block; font-size: 13px; font-weight: 600; color: var(--mute); margin: 14px 4px 6px; }
+.field .opt { font-style: normal; font-weight: 500; opacity: 0.75; margin-left: 4px; }
+.field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.field-link { font-size: 13px; font-weight: 600; color: var(--inf); }
+.field-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.input { width: 100%; height: 52px; border-radius: 14px; border: 1px solid var(--line2); background: var(--soft); padding: 0 14px; font-size: 15px; font-weight: 500; }
+.input:disabled { opacity: 0.55; }
+.input[aria-invalid='true'] { border-color: var(--bdf); }
+/* Selects stay native, so the phone's own picker, the keyboard and screen readers all keep working. Only the box
+   is restyled to match .input; the chevron is the --chev token, so it follows light and dark.
+   (.txt is the admin text box; admin.css only adjusts its size.) */
+select.input, select.txt {
+  appearance: none; cursor: pointer; padding-right: var(--sel-pad, 42px);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background-image: var(--chev); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px 18px;
+}
+select.input:dir(rtl), select.txt:dir(rtl) { padding-right: 14px; padding-left: var(--sel-pad, 42px); background-position: left 14px center; }
+select.input:hover:not(:disabled, :focus), select.txt:hover:not(:disabled, :focus) { border-color: var(--mute); }
+select.input:disabled, select.txt:disabled { cursor: not-allowed; }
+/* A "Choose a plan" option with an empty value reads like a placeholder. */
+select.input:has(option[value='']:checked), select.txt:has(option[value='']:checked) { color: var(--mute); }
+select option, select optgroup { color: var(--fg); background: var(--card); }
+/* A list box (multiple, or size above 1) is not a drop-down, so it stays a plain list. */
+select.input[multiple], select.txt[multiple], select.input[size]:not([size='1']), select.txt[size]:not([size='1']) {
+  appearance: auto; height: auto; padding: 6px 8px; background-image: none; cursor: default;
+}
+/* Styled drop-down list (opt-in): add .sel-rich to a select whose options are short. Where the browser supports
+   customizable selects, the open list is drawn in our style (rounded, hairline border, soft hover, the chosen
+   option tinted and ticked). Other browsers, and phones (their own picker is easier to use), keep the native list.
+   Opt-in because in this mode the browser lays out the closed box itself, and a very long value can no longer end
+   in an ellipsis before the arrow. Plain selects always use the native list above. */
+@media (hover: hover) and (pointer: fine) {
+  @supports (appearance: base-select) {
+    select.sel-rich, select.sel-rich::picker(select) { appearance: base-select; }
+    /* The browser's own arrow is kept as a flex item beside the text, drawn as our chevron in --mute. */
+    select.sel-rich { align-items: center; gap: 8px; padding-right: 14px; background-image: none; }
+    select.sel-rich:dir(rtl) { padding-left: 14px; }
+    select.sel-rich::picker-icon {
+      content: ''; flex: none; width: var(--sel-icon, 18px); height: var(--sel-icon, 18px); background: var(--mute);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    select.sel-rich::picker(select) {
+      margin-block: 4px; padding: 6px; border: 1px solid var(--line2); border-radius: 14px;
+      background: var(--card); box-shadow: var(--shadow); max-block-size: min(320px, 50vh);
+    }
+    select.sel-rich option { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    select.sel-rich option:hover { background: var(--soft); }
+    select.sel-rich option:focus-visible { outline-width: 2px; outline-offset: -2px; }
+    select.sel-rich option:checked { background: var(--nib); color: var(--navon); font-weight: 600; }
+    select.sel-rich option::checkmark {
+      content: ''; order: 1; margin-inline-start: auto; width: 16px; height: 16px; background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+  }
+}
+.input.area { height: auto; min-height: 64px; padding: 12px 14px; font: inherit; font-size: 15px; resize: vertical; }
+.amount { height: 72px; font-size: 32px; font-weight: 700; }
+.code-input { font-size: 22px; letter-spacing: 0.12em; text-align: center; }
+.money { position: relative; }
+.money > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; font-weight: 600; color: var(--mute); pointer-events: none; }
+.money .input { padding-left: 32px; }
+.fpair { display: grid; grid-template-columns: 1fr; column-gap: 12px; }
+@media (min-width: 640px) { .fpair { grid-template-columns: 1fr 1fr; } }
+.list-head { display: flex; gap: 8px; }
+.list-head .input { flex: 1; min-width: 0; }
+.list-head .btn { flex: none; width: auto; }
+.form-act { display: flex; gap: 8px; margin-top: 16px; }
+.fset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
+.fset legend { padding: 0; margin: 0 4px 6px; font-size: 13px; font-weight: 600; color: var(--mute); }
+.check-line { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 6px 4px 0; font-size: 14px; cursor: pointer; }
+.check-line input { flex: none; width: 18px; height: 18px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.tog { position: relative; }
+.tog input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tog span { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 20px; border: 1.5px solid var(--line2); font-size: 14px; font-weight: 600; color: var(--mute); }
+.tog input:checked + span { border-color: var(--okf); background: var(--okb); color: var(--okf); }
+.tog input:focus-visible + span { outline: 3px solid var(--inf); outline-offset: 2px; }
+.switch { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; border-radius: 13px; background: var(--line2); position: relative; cursor: pointer; transition: background 0.15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: transform 0.15s; }
+.switch:checked { background: var(--okf); }
+.switch:checked::after { transform: translateX(18px); }
+.sw-line { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
+/* Choosing one of two to four options: selectable cards. A real radio input sits under each. */
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.choices.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line2); cursor: pointer; }
+.choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.choice.on { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
+.choice.off { opacity: 0.55; cursor: default; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--inf); outline-offset: 2px; }
+@media (max-width: 640px) { .choices, .choices.three { grid-template-columns: 1fr; } }
+/* Segmented control for a short either-or inside a row. */
+.segs { display: flex; padding: 3px; gap: 2px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card); height: 44px; }
+.segs label { position: relative; flex: 1; }
+.segs input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.segs span { display: flex; align-items: center; justify-content: center; height: 100%; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--mute); }
+.segs label.on span { background: var(--btn); color: var(--btnfg); }
+.segs label:has(input:focus-visible) span { outline: 3px solid var(--inf); outline-offset: 1px; }
+/* A saved secret is never shown: "Saved ••••abcd" with Replace and Remove. */
+.secret-saved { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 44px; padding: 0 14px; border-radius: 14px; border: 1px dashed var(--line2); font-size: 14px; color: var(--mute); }
+/* Choosing a file to upload: a dashed box to drop on or tap, then the chosen file. */
+.drop { position: relative; border: 1.5px dashed var(--line2); border-radius: 14px; background: var(--card); transition: border-color .15s, background-color .15s; }
+.drop:focus-within { border-color: var(--mute); }
+@media (hover: hover) and (pointer: fine) { .drop:hover { border-color: var(--mute); } }
+.drop.is-over { border-style: solid; border-color: var(--inf); background: var(--inb); }
+.drop.has-file { border-style: solid; border-color: var(--line); }
+.drop-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.drop:has(.drop-input:focus-visible) { outline: 2px solid var(--inf); outline-offset: 2px; }
+.drop-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 16px; text-align: center; cursor: pointer; }
+.drop-t { font-size: 15px; font-weight: 600; color: var(--fg); }
+.drop.is-over .drop-t { color: var(--inf); }
+.drop-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .drop-desk { display: none; } .drop-touch { display: inline; } }
+.drop-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--soft); color: var(--mute); }
+.drop.is-over .drop-ic { background: var(--card); color: var(--inf); }
+.drop-file { display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 12px; }
+.drop-main { display: flex; flex-direction: column; min-width: 0; }
+.drop-n { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Settings rows: one layout for every setting ---------- */
+.page-form { max-width: var(--form-max); gap: 16px; }
+.pcard { padding: 20px 22px; }
+.pcard-hd { margin-bottom: 4px; }
+.pcard-hd h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.pcard-hd p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--mute); max-width: 60ch; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 8px 32px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }
+.pcard-hd + .prow { margin-top: 14px; }
+.prow:last-of-type { padding-bottom: 4px; }
+.prow-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.prow-t { font-size: 14px; font-weight: 600; color: var(--fg); }
+.prow-h { font-size: 13px; line-height: 1.45; color: var(--mute); text-wrap: pretty; }
+.prow-c { min-width: 0; }
+.prow-c .input { height: 44px; font-size: 15px; }
+.prow-c.wide { grid-column: 1 / -1; }
+.prow-warn { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--waf); }
+.pcard-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.mini-l { display: block; margin: 0 0 4px 2px; font-size: 12px; font-weight: 600; color: var(--mute); }
+.times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+@media (max-width: 640px) {
+  .pcard { padding: 16px; }
+  .prow { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 0; }
+  .pcard-foot .btn { width: 100%; }
+}
+
+/* ---------- Save bar: appears only when there are unsaved changes ---------- */
+.savebar { position: sticky; bottom: 84px; z-index: 5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 600; box-shadow: var(--shadow); animation: bar-in 200ms var(--ease-out); }
+.savebar .btn { background: var(--bg); color: var(--fg); }
+.savebar .btn.o { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 35%, transparent); }
+.savebar.done { background: var(--okb); color: var(--okf); box-shadow: none; }
+@keyframes bar-in { from { transform: translateY(8px); opacity: 0; } }
+@media (min-width: 900px) { .savebar { bottom: 16px; } }
+
+/* ---------- Side panel: a native <dialog> for quick, focused tasks. Anything with sections gets its own page. ---------- */
+.panel {
+  --panel-w: 460px;
+  margin: 0 0 0 auto; width: min(var(--panel-w), 100vw); height: 100dvh; max-height: 100dvh; max-width: 100vw;
+  padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--card); color: var(--fg);
+}
+.panel[open] { animation: panel-in 240ms var(--ease-out); }
+.panel::backdrop { background: var(--scrim); backdrop-filter: blur(2px); animation: fade-in 200ms var(--ease-out); }
+/* Sizes. Set one class on the dialog; people can also drag the grip (panelResize.ts). */
+.panel-sm { --panel-w: 380px; } .panel-wide { --panel-w: 540px; } .panel-xl { --panel-w: 720px; }
+/* The grip: a strip on the drawer's left edge on desktop, the handle at the top of the sheet on phones. */
+.panel-grip { position: absolute; z-index: 3; inset: 0 auto 0 0; width: 12px; cursor: ew-resize; touch-action: none; }
+.panel-grip::before { content: ''; position: absolute; inset: 0 auto 0 4px; width: 3px; border-radius: 2px; background: transparent; transition: background-color 120ms var(--ease-out); }
+.panel-grip:hover::before, .panel-grip.drag::before { background: var(--line2); }
+.panel-grip:focus-visible::before { background: var(--inf); }
+.panel-grip:focus-visible { outline: none; }
+.panel.resizing { user-select: none; transition: none; }
+@keyframes panel-in { from { transform: translateX(32px); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+.panel-in { min-height: 100%; display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+.panel-hd { display: flex; align-items: flex-start; gap: 8px; padding-bottom: 16px; }
+.panel-title { margin: 4px 0 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; }
+.panel-sub { font-size: 13px; color: var(--mute); }
+.panel-flag { margin-bottom: 8px; padding: 10px 12px; border-radius: 10px; background: var(--wab); color: var(--waf); font-size: 13px; font-weight: 600; }
+.panel-sec { padding: 20px 0; border-top: 1px solid var(--line); }
+.panel-off { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); }
+/* Phones: the drawer is a bottom sheet, by default never taller than 70% of the screen (.panel-short 50%, .panel-tall 90%).
+   It is as tall as its content, up to that limit, and scrolls inside itself beyond it. The page behind stays visible above it. A form that needs more than this
+   is an edit page with tabs, not a drawer. */
+@media (max-width: 639px) {
+  .panel {
+    --sheet-max: 70dvh;
+    margin: auto 0 0; width: 100vw; max-width: 100vw; height: var(--sheet-h, fit-content); max-height: var(--sheet-max);
+    border: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; overscroll-behavior: contain;
+    transition: height 180ms var(--ease-out);
+  }
+  .panel-short { --sheet-max: 50dvh; } .panel-tall { --sheet-max: 90dvh; }
+  .panel[open] { animation: sheet-in 260ms var(--ease-out); }
+  .panel-in { min-height: 0; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+  /* The grip is the sheet's handle: drag it to resize (snaps to 50, 70 and 90%), drag it down to close. */
+  .panel-grip { position: sticky; inset: 0 auto auto 0; display: flex; align-items: center; justify-content: center; width: 100%; height: 28px; background: var(--card); cursor: grab; }
+  .panel-grip::before { position: static; width: 36px; height: 4px; background: var(--line2); }
+  .panel-grip:hover::before, .panel-grip.drag::before { background: var(--mute); }
+  .panel-grip:focus-visible::before { background: var(--inf); height: 5px; }
+  .panel-off { margin-top: 0; }
+}
+@keyframes sheet-in { from { transform: translateY(32px); opacity: 0; } }
+
+/* ---------- Modal: a small centred native <dialog> for a short, blocking decision or a small form of one or two fields. On phones it sits at the bottom edge. ---------- */
+.modal {
+  width: min(420px, calc(100vw - 32px)); max-width: 100vw; margin: auto; padding: 0;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--fg); box-shadow: var(--shadow);
+}
+.modal[open] { animation: modal-in 200ms var(--ease-out); }
+.modal::backdrop { background: var(--scrim); backdrop-filter: blur(2px); animation: fade-in 200ms var(--ease-out); }
+/* While a drawer or modal is open the page behind it is locked: it fades under the scrim and does not scroll. */
+html:has(dialog[open]) { overflow: hidden; }
+.panel, .modal { overscroll-behavior: contain; }
+/* The title takes focus when a drawer opens (autofocus + tabindex=-1). That is a programmatic focus, so it draws no ring. */
+.panel-title:focus, .modal-title:focus { outline: none; }
+.modal-in { padding: 24px; }
+.modal-title { margin: 0 0 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
+.modal-body { margin: 0; font-size: 15px; line-height: 1.5; color: var(--mute); }
+.modal-act { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.modal-act .btn { width: 100%; }
+/* Small modal form: one or two fields and one action (add credit, rename, add by name). */
+.modal-fields { display: grid; gap: 4px; margin-top: 8px; }
+.modal-fields .field > span { margin-top: 12px; }
+.modal-in > .err { margin-top: 16px; }
+@keyframes modal-in { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
+@media (max-width: 639px) {
+  .modal { margin: auto auto 0; width: 100vw; border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .modal-in { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 640px) { .modal-act { flex-direction: row-reverse; justify-content: flex-start; } .modal-act .btn { width: auto; } }
+
+/* ---------- Sign-in ---------- */
+.auth { min-height: 100%; display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: 0 auto; padding: 24px; }
+.auth h1 { font-size: 28px; letter-spacing: -0.02em; margin: 8px 0 4px; }
+.auth a.btn { display: flex; align-items: center; justify-content: center; }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; font-size: 14px; }
+
+/*
+ * iPhones zoom in when you tap a text box whose text is under 16px, and often stay zoomed (an installed app
+ * has no browser bar to undo it). On touch screens every text box is at least 16px; the larger ones keep
+ * their size. Desktop keeps the compact sizes.
+ */
+/* iOS Safari zooms the page into any text box under 16px when it's tapped, and doesn't zoom back out. Every touch
+   screen (an iPad with a trackpad still reports a coarse pointer for touch) and every phone-width window gets 16px. */
+@media (pointer: coarse), (max-width: 639px) {
+  :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']) { font-size: 16px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), select, textarea) { font-size: 16px; }
+  .input, .input.area, .prow-c .input, .txt { font-size: 16px; }
+  .amount { font-size: 32px; }
+  .code-input { font-size: 22px; }
+}
+
+/* Large screens: pages use the room. Phones and laptops are unchanged. The width limits are the layout tokens near
+   the top of this file (they grow with the window); this block only adds the side-by-side columns. */
+@media (min-width: 1280px) {
+  .cols-2, .cols-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+}
+@media (min-width: 1920px) { .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* ---------- Date and time boxes ----------
+   iOS Safari (and Chrome) give date, time and month inputs their own minimum width, height and centred text, so they
+   ran past their card and didn't line up with the text boxes beside them. Make them behave like .txt / .input. */
+:is(.txt, .input):is([type='date'], [type='datetime-local'], [type='month'], [type='time']) {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; text-align: left;
+}
+.txt:is([type='date'], [type='datetime-local'], [type='month'], [type='time']) { min-height: 40px; }
+.input:is([type='date'], [type='datetime-local'], [type='month'], [type='time']) { min-height: 52px; }
+:is(.txt, .input)::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+/* Autofill keeps the field's own colours instead of the browser's yellow. */
+:is(.txt, .input):-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--soft) inset; -webkit-text-fill-color: var(--fg); caret-color: var(--fg); }
+
+/* ---------- Quiet scrollbars (.scroll-quiet) ----------
+   For anything that scrolls inside the page (board columns, drop-down lists, side panels): a thin rounded thumb in
+   the line colours, no arrows, no track. Add .scroll-hover to show the thumb only while the pointer is over it.
+   Chromium and Safari take the ::-webkit rules; Firefox the standard properties (set only there, because Chromium
+   ignores the ::-webkit rules once scrollbar-width is set). */
+.scroll-quiet::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-quiet::-webkit-scrollbar-track { background: transparent; }
+.scroll-quiet::-webkit-scrollbar-button { display: none; }
+.scroll-quiet::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+.scroll-quiet::-webkit-scrollbar-thumb:hover { background-color: var(--mute); }
+.scroll-quiet.scroll-hover::-webkit-scrollbar-thumb { background: transparent; }
+.scroll-quiet.scroll-hover:hover::-webkit-scrollbar-thumb { background: var(--line2); }
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  .scroll-quiet.scroll-hover { scrollbar-color: transparent transparent; }
+  .scroll-quiet.scroll-hover:hover { scrollbar-color: var(--line2) transparent; }
+}

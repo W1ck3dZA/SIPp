@@ -1,0 +1,386 @@
+/*
+ * The portal's own pieces, all prefixed sp- so they never collide with the shared components.
+ * Tokens only: every colour comes from ui/app.css.
+ */
+
+.sp-grow {
+  flex: 1;
+  min-width: 0;
+}
+.sp-tight {
+  margin: 0 0 12px;
+}
+.sp-center {
+  margin: 48px auto;
+}
+.sp-ferr {
+  color: var(--bdf);
+  font-weight: 600;
+}
+.sp-act-err {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bdf);
+}
+.sp-ell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.sp-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sp-break {
+  overflow-wrap: anywhere;
+}
+
+/* Sheets used as forms: the same padding as the sheet header. */
+.sp-sheet-title {
+  font-size: 17px;
+}
+.sp-sheet-body {
+  padding: 0 24px 20px;
+}
+.sp-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+}
+.sp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .sp-sheet-body {
+    padding: 0 16px 16px;
+  }
+  .sp-sheet-foot {
+    padding: 12px 16px;
+  }
+}
+.sp-consequence {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sp-inline-confirm {
+  flex-basis: 100%;
+}
+.sp-inline-confirm p {
+  margin-bottom: 8px;
+}
+
+/* Pager under key-paged lists. */
+.sp-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-pager-act {
+  display: flex;
+  gap: 8px;
+}
+
+/* Preformatted text: commands, logs, XML, SIP messages. Wraps rather than scrolling the page sideways. */
+.sp-pre {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
+/* A command wraps between its arguments, so no flag is split at its hyphen. */
+.sp-cmd {
+  overflow-wrap: break-word;
+}
+.sp-arg {
+  white-space: nowrap;
+}
+.sp-log,
+.sp-xml {
+  max-height: 60vh;
+  overflow: auto;
+}
+.sp-xml-edit {
+  min-height: 50vh;
+  resize: vertical;
+}
+.sp-table {
+  width: 100%;
+}
+.sp-kv {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+.sp-kv-wide {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.sp-files {
+  margin-top: 12px;
+}
+.sp-audio {
+  width: 100%;
+}
+.sp-convert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-convert p {
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+/* The chosen call in the calls list: tinted, inset like every highlighted row. */
+.lg-item.sp-on {
+  background: var(--nib);
+}
+
+/* SIP ladder: SIPp on the left, the far end on the right; arrows show which way each message went. */
+.sp-ladder-sides {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+}
+.sp-msgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sp-msg {
+  border-bottom: 1px solid var(--line);
+}
+.sp-msg summary {
+  display: grid;
+  grid-template-columns: 88px 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 4px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 8px;
+}
+.sp-msg summary::-webkit-details-marker {
+  display: none;
+}
+.sp-msg-t {
+  font-size: 12px;
+  color: var(--mute);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sp-msg-l {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-sent .sp-msg-dir {
+  color: var(--inf);
+}
+.sp-recv .sp-msg-dir {
+  color: var(--okf);
+}
+.sp-recv .sp-msg-l {
+  text-align: right;
+}
+.sp-msg details[open] summary {
+  background: var(--soft);
+}
+.sp-msg .sp-pre {
+  margin: 8px 0 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-msg summary:hover {
+    background: var(--soft);
+  }
+}
+
+/* Step editor. */
+.sp-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sp-step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.sp-step-label {
+  background: var(--soft);
+}
+.sp-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.sp-step-label .sp-step-n {
+  background: var(--card);
+}
+.sp-step-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sp-step-t {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.sp-step-tools {
+  display: flex;
+  gap: 0;
+}
+.sp-step-tools .iconbtn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.sp-sfs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+.sp-sf {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  flex: 0 1 160px;
+}
+.sp-sf-wide {
+  flex: 1 1 260px;
+}
+.sp-sf .fld-l {
+  margin-bottom: 4px;
+}
+.sp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+}
+.sp-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--btn);
+}
+.sp-reason {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+.sp-add {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sp-add select.txt {
+  width: auto;
+  min-width: 200px;
+}
+@media (max-width: 640px) {
+  .sp-step {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sp-step-n {
+    display: none;
+  }
+  .sp-step-tools {
+    flex-direction: column;
+  }
+  .sp-sf,
+  .sp-sf-wide {
+    flex: 1 1 100%;
+  }
+}
+
+/* Delete at the foot of a page: the reason on the left, the hold on the right. */
+.sp-danger {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sp-danger .dp-h {
+  margin-bottom: 4px;
+}
+
+/* Icons in buttons sit a little apart from their word. */
+.pb {
+  gap: 6px;
+}
+
+/* An icon-only button in a row, the same size as the hold-to-delete beside it. */
+.sp-icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.sp-row-act {
+  display: inline-flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+/* [fieldN] next to a column name keeps its own case inside the uppercase header row. */
+.sp-field-tag {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.sp-csv {
+  min-height: 140px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  resize: vertical;
+}
+
+/* The page action sits at the right end of the bar, after the explanation. */
+.adm-bar .sp-grow + .pb {
+  margin-left: auto;
+}
+.modal .btn {
+  gap: 8px;
+}

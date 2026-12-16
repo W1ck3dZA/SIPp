@@ -1,0 +1,60 @@
+/*
+ * UI standard: tables on phones. Load after app.css and admin.css (and bulk.css when rows are selectable).
+ * Goal: no sideways scrolling. On a phone a row becomes a compact card: the name and status on top, the other columns
+ * as small labelled values underneath. Plain HTML tables do the same with .rtable. Only a true comparison matrix
+ * scrolls sideways (.tscroll), with its first column pinned. Rules and reasons: references/tables.md.
+ */
+
+/* ---------- Ledger rows ----------
+   Mark every column that is not the name or the status with .lg-x and give it data-label="Plan". Wide screens still lay
+   it out as a normal column (and .lg-hide-md still hides it between 640 and 899px); under 640px it moves under the name
+   as "Plan Business". Nothing to switch on: a ledger that has .lg-x cells does this by itself. */
+.lg-sort { display: none; }
+@media (max-width: 639px) {
+  .ledger:has(.lg-x) .lg-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; }
+  .ledger.selectable:has(.lg-x) .lg-item { padding-left: 52px; }
+  .ledger:has(.lg-x):not(.selectable) .lg-head { display: none; }
+  .ledger:has(.lg-x) .lg-item > .lg-main { order: 1; flex: 1 1 0; min-width: 0; padding: 0; }
+  .ledger:has(.lg-x) .lg-item > :not(.lg-main, .lg-x, .lg-sel) { order: 2; flex: none; }
+  .ledger:has(.lg-x) .lg-item::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+  .ledger:has(.lg-x) .lg-item > .lg-x {
+    order: 4; display: inline-flex; align-items: baseline; gap: 5px; text-align: left;
+    font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap;
+  }
+  .ledger:has(.lg-x) .lg-item > .lg-x::before { content: attr(data-label); font-weight: 500; color: var(--mute); }
+  .ledger:has(.lg-x) .lg-item > .lg-x:empty { display: none; }
+  /* The column headings are gone on phones, so sorting moves to a control above the list. */
+  .lg-sort { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--mute); }
+  .lg-sort select { flex: 1; min-width: 0; }
+}
+
+/* ---------- Plain HTML tables (.rtable) ----------
+   Put data-label="Date" on every td, and .rt-title on the td that names the row. Wide screens: a normal table. Phones:
+   each row is a block, the title first and then label and value pairs, one per line. The header row stays for screen
+   readers. */
+.rtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rtable th, .rtable td { padding: 11px 12px; text-align: left; border-top: 1px solid var(--line); vertical-align: middle; }
+.rtable thead th { border-top: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.rtable .num { text-align: right; }
+@media (max-width: 639px) {
+  .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; }
+  .rtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rtable tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .rtable tbody tr:first-child { border-top: 0; }
+  .rtable td { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 3px 0; border: 0; text-align: right; }
+  .rtable td::before { content: attr(data-label); flex: none; font-size: 13px; font-weight: 500; color: var(--mute); text-align: left; }
+  .rtable td.rt-title { display: block; padding-bottom: 6px; text-align: left; font-size: 15px; font-weight: 700; }
+  .rtable td.rt-title::before { display: none; }
+}
+
+/* ---------- Comparison matrix (.tscroll) ----------
+   The one table that is allowed to scroll sideways, because the columns only make sense side by side. The first column
+   is pinned, and a short hint tells people it moves. Never use it for a list of records. */
+.tscroll { overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.tscroll table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.tscroll th, .tscroll td { padding: 12px 14px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
+.tscroll thead th { border-top: 0; background: var(--soft); font-size: 12px; font-weight: 700; }
+.tscroll th:first-child, .tscroll td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); font-weight: 600; box-shadow: 1px 0 0 var(--line); }
+.tscroll thead th:first-child { background: var(--soft); }
+.tscroll-hint { display: none; margin: 6px 4px 0; font-size: 12px; color: var(--mute); }
+@media (max-width: 639px) { .tscroll-hint { display: block; } }
