@@ -85,7 +85,7 @@ function callExtras(s: CallSettings, password = HIDDEN): string[] {
 
 /**
  * The command line for one run. Every path is relative to the run's folder, which is SIPp's working directory.
- * Without a password the login's is shown hidden, for the command people see.
+ * Without a password the login's is masked, so the real one only ever goes to the engine itself.
  */
 export function buildArgs(
   run: Pick<Run, 'role' | 'settings'> & { id?: string },
@@ -118,9 +118,3 @@ export function buildArgs(
     ...commonArgs(s, ports, o),
   ];
 }
-
-/** The command as one line, for people to copy into a terminal. */
-export const commandLine = (bin: string, args: string[]) =>
-  [bin, ...args]
-    .map((a) => (/^[\w./:@=,-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))
-    .join(' ');

@@ -12,6 +12,7 @@ import type { RunDetail } from '../../lib/types';
 import { CallsTab } from './CallsTab';
 import { LogsTab } from './LogsTab';
 import { Overview } from './Overview';
+import { QualityTab } from './QualityTab';
 import { RunActions } from './RunActions';
 import { RunFigures } from './RunFigures';
 import { target } from './target';
@@ -19,6 +20,7 @@ import { target } from './target';
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'calls', label: 'Calls' },
+  { id: 'quality', label: 'Quality' },
   { id: 'logs', label: 'Logs' },
 ];
 
@@ -39,7 +41,9 @@ export function RunPage() {
 function RunView({ run }: { run: RunDetail }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') ?? 'overview';
-  const tabs = TABS.map((t) => (t.id === 'calls' ? { ...t, count: run.call_count } : t));
+  const tabs = TABS.map((t) => (t.id === 'calls' ? { ...t, count: run.call_count } : t)).filter(
+    (t) => t.id !== 'quality' || run.quality,
+  );
   return (
     <div className="dp">
       <Link className="dp-back" to="/runs" onClick={backIfFromList}>
@@ -73,6 +77,7 @@ function RunView({ run }: { run: RunDetail }) {
       />
       {tab === 'overview' && <Overview run={run} />}
       {tab === 'calls' && <CallsTab run={run} />}
+      {tab === 'quality' && run.quality && <QualityTab run={run} />}
       {tab === 'logs' && <LogsTab run={run} />}
     </div>
   );

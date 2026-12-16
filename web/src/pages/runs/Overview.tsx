@@ -2,7 +2,7 @@ import { REASONS } from '../../lib/reasons';
 import type { CallSettings, RunDetail } from '../../lib/types';
 import { RunQualityCard } from './Quality';
 
-/** Final responses, call quality, why calls failed, the settings, and the exact command, for copying into a terminal. */
+/** Final responses, call quality, why calls failed and the settings. */
 export function Overview({ run }: { run: RunDetail }) {
   return (
     <div className="dp-grid">
@@ -10,11 +10,6 @@ export function Overview({ run }: { run: RunDetail }) {
       <RunQualityCard quality={run.quality ?? null} calls={run.call_count} />
       <Failures failures={run.stats?.failures ?? {}} />
       <Settings run={run} />
-      <section className="dp-card">
-        <h3 className="dp-h">Command</h3>
-        <p className="s sp-tight">Run from the run's own folder, where its logs are written.</p>
-        <Command text={run.command} />
-      </section>
     </div>
   );
 }
@@ -137,20 +132,5 @@ function Settings({ run }: { run: RunDetail }) {
         {run.exit_code !== null && [<dt key="et">Exit code</dt>, <dd key="ed">{run.exit_code}</dd>]}
       </dl>
     </section>
-  );
-}
-
-/** Each argument stays on one line; the text copies exactly as written. */
-function Command({ text }: { text: string }) {
-  const parts = text.split(' ');
-  return (
-    <pre className="sp-pre sp-cmd txt-mono">
-      {parts.map((part, i) => (
-        <span key={i}>
-          <span className="sp-arg">{part}</span>
-          {i < parts.length - 1 ? ' ' : ''}
-        </span>
-      ))}
-    </pre>
   );
 }

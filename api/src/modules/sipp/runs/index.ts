@@ -25,6 +25,8 @@ export default async function runs(
   app.get(`${b}/:id/logs`, pre, h.logs);
   app.get(`${b}/:id/calls`, pre, h.calls);
   app.get(`${b}/:id/calls/:callId`, pre, h.call);
+  app.get(`${b}/:id/quality`, pre, h.quality);
+  app.get(`${b}/:id/calls/:callId/timeline`, pre, h.timeline);
   app.get(`${b}/:id/calls/:callId/audio`, pre, h.audio);
   app.get(`${b}/:id/calls/:callId/pcap`, pre, h.pcap);
 }

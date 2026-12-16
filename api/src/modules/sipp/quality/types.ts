@@ -32,7 +32,27 @@ export type RunQuality = {
   mos_min: number | null;
   /** Calls whose worse direction scored under 3.6, the point where people start to notice. */
   poor: number;
+  /** Lost packets as a share of all packets sent, both ways, across the run. */
+  loss_pct: number | null;
+  jitter_avg_ms: number | null;
+  /** Calls by their worse direction: good 4.0 and up, fair from 3.6, poor from 3.1, bad below. */
+  grades: Record<Grade, number>;
 };
+
+export type Grade = 'good' | 'fair' | 'poor' | 'bad';
+
+/** A call in a run's quality list. mos is the worse direction. */
+export type QualityCall = {
+  id: string;
+  call_id: string;
+  started: string;
+  mos: number | null;
+  caller_to_callee: StreamBrief;
+  callee_to_caller: StreamBrief;
+  last_code: number | null;
+  connected_s: number | null;
+};
+type StreamBrief = { mos: number | null; loss_pct: number | null; jitter_avg_ms: number | null };
 
 /** A CDR row as the repository reads it; dir is YYYY-MM-DD/HH/MM under the spool. */
 export type CdrRow = Omit<CallQuality, 'has_audio' | 'has_pcap'> & { dir: string };

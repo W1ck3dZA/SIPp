@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mergePcaps } from './pcap.js';
+import { timeline, type Timeline } from './timeline.js';
+import { datagrams } from './udp.js';
 import type { CallQuality, CdrRow } from './types.js';
 
 /** A Call-ID is free text: refuse anything that could step outside the spool. */
@@ -27,6 +29,14 @@ export function spoolFiles(root: string) {
         has_audio: found(path(row, 'AUDIO')) !== null,
         has_pcap: found(path(row, 'SIP')) !== null,
       };
+    },
+
+    /** The call's audio second by second, each way; null when its RTP was not kept. */
+    timeline(row: CdrRow): Timeline | null {
+      const sip = found(path(row, 'SIP'));
+      const rtp = found(path(row, 'RTP'));
+      if (!rtp) return null;
+      return timeline(sip ? datagrams(readFileSync(sip)) : [], datagrams(readFileSync(rtp)));
     },
 
     /** The call's SIP and RTP in one capture; the SIP alone when the RTP is missing or not plain pcap. */

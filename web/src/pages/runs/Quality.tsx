@@ -1,19 +1,11 @@
-import { useMutation } from '@tanstack/react-query';
-import { Download, Play } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { ApiFailure, download, explain, saveBlob } from '../../lib/api';
-import { useSession } from '../../lib/session';
+import { GRADES, gradeOf } from '../../lib/grade';
+import { duration } from '../../lib/format';
+import { REASONS } from '../../lib/reasons';
 import type { CallQuality, RunQuality, Stream } from '../../lib/types';
+import { CallTimeline } from './CallTimeline';
+import { Files } from './QualityFiles';
 
 /** Under 3.6 people notice; under 3.1 most complain. */
-const grade = (mos: number) =>
-  mos >= 4
-    ? ['st-ok', 'Good']
-    : mos >= 3.6
-      ? ['st-ok', 'Fair']
-      : mos >= 3.1
-        ? ['st-wa', 'Poor']
-        : ['st-bd', 'Bad'];
 const CODECS: Record<number, string> = {
   0: 'G.711 µ-law',
   8: 'G.711 A-law',
@@ -25,10 +17,10 @@ const ABOUT_MOS =
 
 export function Mos({ mos }: { mos: number | null }) {
   if (mos === null) return <span className="s">No audio</span>;
-  const [cls, word] = grade(mos);
+  const g = GRADES[gradeOf(mos)];
   return (
-    <span className={`st-pill ${cls}`}>
-      {mos.toFixed(1)} {word}
+    <span className={`st-pill ${g.st}`}>
+      {mos.toFixed(1)} {g.word}
     </span>
   );
 }
@@ -101,7 +93,7 @@ export function CallQualityCard(p: { runId: string; callId: string; quality: Cal
   );
 }
 
-type Captured = Extract<CallQuality, { status: 'captured' }>;
+export type Captured = Extract<CallQuality, { status: 'captured' }>;
 
 function Captured({ runId, callId, q }: { runId: string; callId: string; q: Captured }) {
   return (
@@ -125,72 +117,16 @@ function Captured({ runId, callId, q }: { runId: string; callId: string; q: Capt
           ))}
         </tbody>
       </table>
+      <dl className="kv sp-kv-wide sp-files">
+        <dt>Talk time</dt>
+        <dd>{q.connected_s === null ? 'Not answered' : duration(Math.round(q.connected_s))}</dd>
+        <dt>Last response</dt>
+        <dd>
+          {q.last_code === null ? 'None' : `${q.last_code} ${REASONS[q.last_code] ?? ''}`.trim()}
+        </dd>
+      </dl>
       <Files runId={runId} callId={callId} q={q} />
+      {q.has_pcap && <CallTimeline runId={runId} callId={callId} />}
     </>
-  );
-}
-
-const fileError = (e: Error) =>
-  e instanceof ApiFailure && e.status === 503
-    ? 'Could not read the call recordings. Try again in a moment.'
-    : e instanceof ApiFailure && e.status === 404
-      ? 'This file is no longer kept. Recordings are kept for 30 days.'
-      : explain(e);
-
-/** The recording plays in the page once fetched; the pcap downloads. Both carry the token, so no plain links. */
-function Files({ runId, callId, q }: { runId: string; callId: string; q: Captured }) {
-  const { base } = useSession();
-  const path = `${base}/runs/${runId}/calls/${callId}`;
-  const [audio, setAudio] = useState<string | null>(null);
-  useEffect(() => () => void (audio && URL.revokeObjectURL(audio)), [audio]);
-  const play = useMutation({
-    mutationFn: () => download(`${path}/audio`),
-    onSuccess: (blob) => setAudio(URL.createObjectURL(blob)),
-  });
-  const pcap = useMutation({
-    mutationFn: () => download(`${path}/pcap`),
-    onSuccess: (blob) => saveBlob(blob, `call-${callId}.pcap`),
-  });
-  const failed = play.error ?? pcap.error;
-  return (
-    <div className="stack sp-files">
-      {audio && (
-        <audio className="sp-audio" controls autoPlay src={audio}>
-          <a href={audio} download={`call-${callId}.wav`}>
-            Save the recording
-          </a>
-        </audio>
-      )}
-      <div className="dp-actions">
-        {q.has_audio && !audio && (
-          <button
-            className="pb"
-            type="button"
-            onClick={() => play.mutate()}
-            disabled={play.isPending}
-            title="Play the call's recording: caller on the left, callee on the right"
-          >
-            <Play size={16} aria-hidden="true" /> {play.isPending ? 'Loading' : 'Play'}
-          </button>
-        )}
-        {q.has_pcap && (
-          <button
-            className="pb"
-            type="button"
-            onClick={() => pcap.mutate()}
-            disabled={pcap.isPending}
-            aria-label="Download pcap"
-            title="Download the call's SIP and RTP as one pcap, for a packet analyser"
-          >
-            <Download size={16} aria-hidden="true" /> {pcap.isPending ? 'Fetching' : 'Pcap'}
-          </button>
-        )}
-        {failed && (
-          <span className="sp-act-err" role="alert">
-            {fileError(failed)}
-          </span>
-        )}
-      </div>
-    </div>
   );
 }

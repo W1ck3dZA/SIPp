@@ -1,6 +1,6 @@
 import type { QualityService } from './service.js';
-import { summarise } from './service.js';
-import type { CallQualityView, RunQualityView } from './types.js';
+import { qualityCall, summarise } from './summary.js';
+import type { CallQualityView, QualityCall, RunQuality, RunQualityView } from './types.js';
 
 type RunTimes = Parameters<QualityService['calls']>[0];
 
@@ -31,4 +31,23 @@ export async function callQuality(
   } catch {
     return { status: 'unavailable' };
   }
+}
+
+type Known = { id: string; call_id: string; started: string };
+
+/** The run's summary and every recorded call, oldest first, for the quality charts. Errors reach the caller. */
+export async function runQualityList(
+  q: QualityService,
+  run: RunTimes,
+  calls: Known[],
+): Promise<RunQuality & { calls: QualityCall[] }> {
+  const found = await q.calls(
+    run,
+    calls.map((c) => c.call_id),
+  );
+  const rows = calls.flatMap((c) => {
+    const quality = found.get(c.call_id);
+    return quality ? [qualityCall(c, quality)] : [];
+  });
+  return { ...summarise([...found.values()]), calls: rows };
 }

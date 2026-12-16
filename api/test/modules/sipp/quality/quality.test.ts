@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { CdrRow, CdrSource } from '../../../../src/modules/sipp/quality/types.js';
 import { makeApp, signIn } from '../../../helpers.js';
 import { spoolFiles } from '../../../../src/modules/sipp/quality/files.js';
-import { pcap } from './fake-pcap.js';
+import { readPcap } from '../../../../src/modules/sipp/quality/pcap.js';
+import { pcap, rtpPacket, udpFrame } from './fake-pcap.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../fixtures');
 const CALL_ID = '1-833515@127.0.0.1';
@@ -48,7 +49,11 @@ function spool() {
       [9, 0, 'BYE'],
     ]),
   );
-  writeFileSync(join(root, DIR, 'RTP', `${CALL_ID}.pcap`), pcap([[5, 0, 'rtp']]));
+  const rtp = Array.from({ length: 100 }, (_, i) => {
+    const frame = udpFrame('10.0.0.1:20400', '10.0.0.2:20000', rtpPacket(i, i * 160));
+    return [5, i * 20000, frame] as [number, number, Buffer];
+  }).map(([s, us, f]) => [s + Math.floor(us / 1e6), us % 1e6, f] as [number, number, Buffer]);
+  writeFileSync(join(root, DIR, 'RTP', `${CALL_ID}.pcap`), pcap(rtp));
   return root;
 }
 
@@ -102,6 +107,9 @@ describe('call quality from VoIPmonitor', () => {
       mos_avg: 3.2,
       mos_min: 3.2,
       poor: 1,
+      loss_pct: 0,
+      jitter_avg_ms: 0.5,
+      grades: { good: 0, fair: 0, poor: 1, bad: 0 },
     });
     expect(cdrs.asked[0]).toHaveLength(3);
     const call = (await me.send('GET', `runs/${id}/calls/${captured}`)).body.data.quality;
@@ -129,8 +137,38 @@ describe('call quality from VoIPmonitor', () => {
     expect(wav.body).toBe('RIFF-wave');
     const cap = await get('pcap');
     expect(cap.headers['content-type']).toBe('application/vnd.tcpdump.pcap');
-    expect(cap.rawPayload.subarray(24).toString('latin1')).toMatch(/INVITE.*rtp.*BYE/s);
+    const merged = readPcap(cap.rawPayload)!.records.map((r) => r.subarray(16));
+    expect(merged).toHaveLength(102);
+    expect([merged[0]!.toString(), merged.at(-1)!.toString()]).toEqual(['INVITE', 'BYE']);
     expect((await me.send('GET', `runs/${id}/calls/${other}/pcap`)).status).toBe(404);
+  });
+
+  it('lists every recorded call for the charts, and a call second by second', async () => {
+    const { me, id, captured, other } = await setup(fixed([ROW]));
+    const q = (await me.send('GET', `runs/${id}/quality`)).body.data;
+    expect(q).toMatchObject({ captured: 1, mos_min: 3.2, grades: { poor: 1 } });
+    expect(q.calls).toEqual([
+      {
+        id: captured,
+        call_id: CALL_ID,
+        started: expect.stringMatching(/Z$/),
+        mos: 3.2,
+        caller_to_callee: { mos: 4.5, loss_pct: 0, jitter_avg_ms: 0.5 },
+        callee_to_caller: { mos: 3.2, loss_pct: 0, jitter_avg_ms: 0.5 },
+        last_code: 200,
+        connected_s: 30,
+      },
+    ]);
+    const t = (await me.send('GET', `runs/${id}/calls/${captured}/timeline`)).body.data;
+    expect(t.seconds).toBe(2);
+    expect(t.caller_to_callee.map((p: { packets: number }) => p.packets)).toEqual([50, 50]);
+    expect((await me.send('GET', `runs/${id}/calls/${other}/timeline`)).status).toBe(404);
+  });
+
+  it('has no quality list or timeline when capture is off', async () => {
+    const { me, id, captured } = await setup();
+    expect((await me.send('GET', `runs/${id}/quality`)).status).toBe(404);
+    expect((await me.send('GET', `runs/${id}/calls/${captured}/timeline`)).status).toBe(404);
   });
 
   it('keeps the pages working when the database is down, and says so', async () => {
@@ -148,6 +186,7 @@ describe('call quality from VoIPmonitor', () => {
     const res = await me.send('GET', `runs/${id}/calls/${captured}/audio`);
     expect(res.status).toBe(503);
     expect(res.body.message).toBe('recorder unavailable');
+    expect((await me.send('GET', `runs/${id}/quality`)).status).toBe(503);
   });
 
   it('never reads outside the spool for a Call-ID with a path in it', () => {

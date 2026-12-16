@@ -46,6 +46,14 @@ export function createRunService(deps: StartDeps & { quality?: QualityService | 
       const found = quality && (await quality[kind](run, results.callId(run, callKey)));
       return found || notFound({ call_id: callKey });
     },
+    /** The run's quality summary and every recorded call; 404 when call quality is off. */
+    quality: (id: string) => results.qualityList(find(id), quality ?? notFound({ run_id: id })),
+    /** One call's audio second by second, each way; 404 when there is no RTP for it. */
+    async timeline(id: string, callKey: string) {
+      const run = find(id);
+      const found = quality && (await quality.timeline(run, results.callId(run, callKey)));
+      return found || notFound({ call_id: callKey });
+    },
     logs: (id: string) => (find(id), results.logs(id)),
     recover: () => recover(deps),
   };

@@ -4,7 +4,12 @@ import type { Engine } from '../engine/index.js';
 import { FILES } from '../engine/args.js';
 import { createMessageReader, type CallSummary } from '../engine/messages.js';
 import { readStats, tail } from '../engine/stats.js';
-import { callQuality, runQuality, type QualityService } from '../../quality/index.js';
+import {
+  callQuality,
+  runQuality,
+  runQualityList,
+  type QualityService,
+} from '../../quality/index.js';
 import type { Run } from '../types.js';
 
 /** The last 64 KB of SIPp's output, its errors, and the scenario it ran. */
@@ -21,6 +26,19 @@ function countCodes(calls: CallSummary[]) {
     codes[key] = (codes[key] ?? 0) + 1;
   }
   return codes;
+}
+
+/** One page of calls, in the order they were first logged. */
+function page(
+  parsed: ReturnType<ReturnType<typeof createMessageReader>>,
+  from: number,
+  size: number,
+) {
+  const { calls, order } = parsed;
+  return {
+    rows: order.slice(from, from + size).map((k) => calls.get(k)!.summary),
+    more: order.length > from + size,
+  };
 }
 
 /** What a run did, read from the files SIPp wrote in its folder. */
@@ -46,18 +64,11 @@ export function createResults(engine: Engine, quality: QualityService | null) {
         codes: countCodes(summaries),
         call_count: calls.size,
         pings_answered: pings,
-        command: engine.command(run),
         quality: await runQuality(quality, run, ids),
       };
     },
 
-    calls(id: string, from: number, size: number) {
-      const { calls, order } = callsOf(id);
-      return {
-        rows: order.slice(from, from + size).map((k) => calls.get(k)!.summary),
-        more: order.length > from + size,
-      };
-    },
+    calls: (id: string, from: number, size: number) => page(callsOf(id), from, size),
 
     /** One call: its SIP messages, and its quality when VoIPmonitor caught it. */
     async call(run: Run, callKey: string) {
@@ -65,6 +76,14 @@ export function createResults(engine: Engine, quality: QualityService | null) {
       const q = await callQuality(quality, run, entry.summary.call_id);
       return { ...entry.summary, messages: entry.messages, quality: q };
     },
+
+    /** Every recorded call of the run with its scores, for the quality charts. */
+    qualityList: (run: Run, q: QualityService) =>
+      runQualityList(
+        q,
+        run,
+        [...callsOf(run.id).calls.values()].map((c) => c.summary),
+      ),
 
     /** The Call-ID behind the API's id for one call. */
     callId: (run: Run, callKey: string) => findCall(run.id, callKey).summary.call_id,

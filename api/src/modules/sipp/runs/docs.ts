@@ -18,6 +18,12 @@ export const runPaths: Paths = {
   [`${BASE}/{id}/calls/{callId}`]: {
     get: op("Read one call's SIP messages and quality", 'runs', { ids: ['id', 'callId'] }),
   },
+  [`${BASE}/{id}/quality`]: {
+    get: op("Read a run's call quality, call by call", 'runs', { ids }),
+  },
+  [`${BASE}/{id}/calls/{callId}/timeline`]: {
+    get: op("Read a call's audio second by second", 'runs', { ids: ['id', 'callId'] }),
+  },
   [`${BASE}/{id}/calls/{callId}/audio`]: {
     get: op("Download a call's recording as stereo WAV", 'runs', {
       ids: ['id', 'callId'],

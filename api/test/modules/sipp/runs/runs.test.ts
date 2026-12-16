@@ -126,6 +126,7 @@ describe('runs', () => {
       codes: { 200: 3 },
       stats: { created: 3, successful: 3, failed: 0 },
     });
+    expect(run).not.toHaveProperty('command');
     const calls = await me.send('GET', `runs/${id}/calls?page_size=2`);
     expect(calls.body.data).toHaveLength(2);
     expect(calls.body.next_start_key).toBeTruthy();
