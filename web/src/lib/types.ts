@@ -141,6 +141,8 @@ export type RunDetail = Run & {
   stats: RunStats | null;
   codes: Record<string, number>;
   call_count: number;
+  /** Out-of-call OPTIONS (and INFO, NOTIFY, UPDATE) answered with 200, outside the calls. */
+  pings_answered: number;
   command: string;
 };
 

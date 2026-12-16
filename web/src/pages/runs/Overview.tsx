@@ -5,7 +5,7 @@ import type { CallSettings, RunDetail } from '../../lib/types';
 export function Overview({ run }: { run: RunDetail }) {
   return (
     <div className="dp-grid">
-      <Codes codes={run.codes} />
+      <Codes codes={run.codes} pings={run.pings_answered ?? 0} />
       <Failures failures={run.stats?.failures ?? {}} />
       <Settings run={run} />
       <section className="dp-card">
@@ -17,11 +17,17 @@ export function Overview({ run }: { run: RunDetail }) {
   );
 }
 
-function Codes({ codes }: { codes: Record<string, number> }) {
+function Codes({ codes, pings }: { codes: Record<string, number>; pings: number }) {
   const rows = Object.entries(codes).sort(([a], [b]) => a.localeCompare(b));
   return (
     <section className="dp-card">
       <h3 className="dp-h">Final responses</h3>
+      {pings > 0 && (
+        <p className="s sp-tight">
+          Also answered {pings.toLocaleString('en-GB')} OPTIONS {pings === 1 ? 'ping' : 'pings'}{' '}
+          with 200 OK. Pings are not counted as calls.
+        </p>
+      )}
       {rows.length === 0 ? (
         <p className="s sp-tight">No calls logged yet.</p>
       ) : (

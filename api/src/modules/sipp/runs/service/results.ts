@@ -13,16 +13,17 @@ export function createResults(engine: Engine) {
   const callsOf = (id: string) => messages(file(id, FILES.messages));
 
   return {
-    /** The run with its live statistics and how many calls ended with each final code. */
+    /** The run with its live statistics, how many calls ended with each final code, and pings answered. */
     detail(run: Run) {
-      const { calls } = callsOf(run.id);
+      const { calls, pings } = callsOf(run.id);
       const codes: Record<string, number> = {};
       for (const c of calls.values()) {
         const key = c.summary.final_code === null ? 'none' : String(c.summary.final_code);
         codes[key] = (codes[key] ?? 0) + 1;
       }
       const stats = readStats(file(run.id, FILES.stats)) ?? null;
-      return { ...run, stats, codes, call_count: calls.size, command: engine.command(run) };
+      const command = engine.command(run);
+      return { ...run, stats, codes, call_count: calls.size, pings_answered: pings, command };
     },
 
     calls(id: string, from: number, size: number) {

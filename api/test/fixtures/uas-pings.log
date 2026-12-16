@@ -1,0 +1,152 @@
+----------------------------------------------- 2026-12-16T07:15:40.149752Z
+UDP message received [265] bytes:
+
+OPTIONS sip:service@127.0.0.1:5170 SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15190;branch=z9hG4bK-1-1-0
+From: <sip:pbx@127.0.0.1:15190>;tag=1SIPpTag1
+To: <sip:service@127.0.0.1:5170>
+Call-ID: ping-1-1@127.0.0.1
+CSeq: 1 OPTIONS
+Max-Forwards: 70
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:40.149911Z
+UDP message sent [264] bytes:
+
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 127.0.0.1:15190;branch=z9hG4bK-1-1-0
+From: <sip:pbx@127.0.0.1:15190>;tag=1SIPpTag1
+To: <sip:service@127.0.0.1:5170>
+Call-ID: ping-1-1@127.0.0.1
+CSeq: 1 OPTIONS
+Contact: <sip:127.0.0.1:5170;transport=UDP>
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:40.649255Z
+UDP message received [265] bytes:
+
+OPTIONS sip:service@127.0.0.1:5170 SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15190;branch=z9hG4bK-1-2-0
+From: <sip:pbx@127.0.0.1:15190>;tag=1SIPpTag2
+To: <sip:service@127.0.0.1:5170>
+Call-ID: ping-2-1@127.0.0.1
+CSeq: 1 OPTIONS
+Max-Forwards: 70
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:40.649319Z
+UDP message sent [264] bytes:
+
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 127.0.0.1:15190;branch=z9hG4bK-1-2-0
+From: <sip:pbx@127.0.0.1:15190>;tag=1SIPpTag2
+To: <sip:service@127.0.0.1:5170>
+Call-ID: ping-2-1@127.0.0.1
+CSeq: 1 OPTIONS
+Contact: <sip:127.0.0.1:5170;transport=UDP>
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:49.987553Z
+UDP message received [512] bytes:
+
+INVITE sip:27820000001@127.0.0.1:5170 SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15191;branch=z9hG4bK-1-1-0
+From: sipp <sip:sipp@127.0.0.1:15191>;tag=1SIPpTag001
+To: 27820000001 <sip:27820000001@127.0.0.1:5170>
+Call-ID: 1-1@127.0.0.1
+CSeq: 1 INVITE
+Contact: sip:sipp@127.0.0.1:15191
+Max-Forwards: 70
+Subject: Performance Test
+Content-Type: application/sdp
+Content-Length:   129
+
+v=0
+o=user1 53655765 2353687637 IN IP4 127.0.0.1
+s=-
+c=IN IP4 127.0.0.1
+t=0 0
+m=audio 6000 RTP/AVP 0
+a=rtpmap:0 PCMU/8000
+
+----------------------------------------------- 2026-12-16T07:15:49.987677Z
+UDP message sent [303] bytes:
+
+SIP/2.0 180 Ringing
+Via: SIP/2.0/UDP 127.0.0.1:15191;branch=z9hG4bK-1-1-0
+From: sipp <sip:sipp@127.0.0.1:15191>;tag=1SIPpTag001
+To: 27820000001 <sip:27820000001@127.0.0.1:5170>;tag=1SIPpTag011
+Call-ID: 1-1@127.0.0.1
+CSeq: 1 INVITE
+Contact: <sip:127.0.0.1:5170;transport=UDP>
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:49.988765Z
+UDP message sent [462] bytes:
+
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 127.0.0.1:15191;branch=z9hG4bK-1-1-0
+From: sipp <sip:sipp@127.0.0.1:15191>;tag=1SIPpTag001
+To: 27820000001 <sip:27820000001@127.0.0.1:5170>;tag=1SIPpTag011
+Call-ID: 1-1@127.0.0.1
+CSeq: 1 INVITE
+Contact: <sip:127.0.0.1:5170;transport=UDP>
+Content-Type: application/sdp
+Content-Length:   129
+
+v=0
+o=user1 53655765 2353687637 IN IP4 127.0.0.1
+s=-
+c=IN IP4 127.0.0.1
+t=0 0
+m=audio 6000 RTP/AVP 0
+a=rtpmap:0 PCMU/8000
+
+----------------------------------------------- 2026-12-16T07:15:49.988856Z
+UDP message received [358] bytes:
+
+ACK sip:27820000001@127.0.0.1:5170 SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15191;branch=z9hG4bK-1-1-5
+From: sipp <sip:sipp@127.0.0.1:15191>;tag=1SIPpTag001
+To: 27820000001 <sip:27820000001@127.0.0.1:5170>;tag=1SIPpTag011
+Call-ID: 1-1@127.0.0.1
+CSeq: 1 ACK
+Contact: sip:sipp@127.0.0.1:15191
+Max-Forwards: 70
+Subject: Performance Test
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:49.993079Z
+UDP message received [358] bytes:
+
+BYE sip:27820000001@127.0.0.1:5170 SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15191;branch=z9hG4bK-1-1-7
+From: sipp <sip:sipp@127.0.0.1:15191>;tag=1SIPpTag001
+To: 27820000001 <sip:27820000001@127.0.0.1:5170>;tag=1SIPpTag011
+Call-ID: 1-1@127.0.0.1
+CSeq: 2 BYE
+Contact: sip:sipp@127.0.0.1:15191
+Max-Forwards: 70
+Subject: Performance Test
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T07:15:49.993124Z
+UDP message sent [295] bytes:
+
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 127.0.0.1:15191;branch=z9hG4bK-1-1-7
+From: sipp <sip:sipp@127.0.0.1:15191>;tag=1SIPpTag001
+To: 27820000001 <sip:27820000001@127.0.0.1:5170>;tag=1SIPpTag011
+Call-ID: 1-1@127.0.0.1
+CSeq: 2 BYE
+Contact: <sip:127.0.0.1:5170;transport=UDP>
+Content-Length: 0
+
+

@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { toIso } from '../../../../core/api.js';
+import { FILES } from './args.js';
 
 export type SipMessage = {
   /** When SIPp logged it, in UTC to the second. */
@@ -26,10 +28,16 @@ export type CallSummary = {
   message_count: number;
 };
 
+type Entry = { summary: CallSummary; messages: SipMessage[] };
 type Parsed = {
-  calls: Map<string, { summary: CallSummary; messages: SipMessage[] }>;
+  calls: Map<string, Entry>;
   order: string[];
+  /** Out-of-call OPTIONS, INFO, NOTIFY and UPDATE that SIPp answered by itself (-aa), such as a PBX's keep-alive pings. */
+  pings: number;
 };
+
+/** The requests -aa answers with a 200 when they arrive outside any call. */
+const AUTO_ANSWERED = new Set(['OPTIONS', 'INFO', 'NOTIFY', 'UPDATE']);
 
 const SEPARATOR = /^-{47} (\S+)$/m;
 const header = (text: string, name: string) =>
@@ -65,43 +73,67 @@ export function parseLog(log: string): SipMessage[] {
   return out;
 }
 
-function group(messages: SipMessage[]): Parsed {
-  const calls: Parsed['calls'] = new Map();
-  const order: string[] = [];
+const methodOf = (m: SipMessage) =>
+  (m.first_line.startsWith('SIP/')
+    ? header(m.text, 'CSeq').split(' ')[1]
+    : m.first_line.split(' ')[0]) ?? '';
+
+function entryFor(callId: string, m: SipMessage): Entry {
+  return {
+    messages: [],
+    summary: {
+      id: callKey(callId),
+      call_id: callId,
+      started: m.time,
+      ended: m.time,
+      method: methodOf(m),
+      from: userOf(header(m.text, 'From|f')),
+      to: userOf(header(m.text, 'To|t')),
+      final_code: null,
+      outcome: 'no_answer',
+      message_count: 0,
+    },
+  };
+}
+
+/** A Call-ID opened by a request SIPp answered by itself, unless the scenario opens by receiving that request. */
+const isPing = (m: SipMessage, opens: string | null) =>
+  m.direction === 'received' &&
+  !m.first_line.startsWith('SIP/') &&
+  AUTO_ANSWERED.has(methodOf(m)) &&
+  methodOf(m) !== opens;
+
+function group(messages: SipMessage[], opens: string | null): Parsed {
+  const parsed: Parsed = { calls: new Map(), order: [], pings: 0 };
+  const pings = new Set<string>();
   const starts = new Map<string, number>();
   for (const m of messages) {
     const callId = header(m.text, 'Call-ID|i');
-    if (!callId) continue;
-    let entry = calls.get(callId);
+    if (!callId || pings.has(callId)) continue;
+    let entry = parsed.calls.get(callId);
     if (entry === undefined) {
-      const method =
-        (m.first_line.startsWith('SIP/')
-          ? header(m.text, 'CSeq').split(' ')[1]
-          : m.first_line.split(' ')[0]) ?? '';
-      entry = {
-        messages: [],
-        summary: {
-          id: callKey(callId),
-          call_id: callId,
-          started: m.time,
-          ended: m.time,
-          method,
-          from: userOf(header(m.text, 'From|f')),
-          to: userOf(header(m.text, 'To|t')),
-          final_code: null,
-          outcome: 'no_answer',
-          message_count: 0,
-        },
-      };
-      calls.set(callId, entry);
-      order.push(callId);
+      if (isPing(m, opens)) {
+        pings.add(callId);
+        parsed.pings += 1;
+        continue;
+      }
+      entry = entryFor(callId, m);
+      parsed.calls.set(callId, entry);
+      parsed.order.push(callId);
     }
     const start = starts.get(callId) ?? m.offset_ms;
     starts.set(callId, start);
     entry.messages.push({ ...m, offset_ms: m.offset_ms - start });
     finalise(entry.summary, m);
   }
-  return { calls, order };
+  return parsed;
+}
+
+/** The request a scenario begins by receiving, or null when it begins by sending. */
+export function opensWith(xml: string): string | null {
+  const first = xml.match(/<(send|recv)\b[^>]*>/);
+  if (first?.[1] !== 'recv') return null;
+  return first[0].match(/\brequest\s*=\s*"([^"]+)"/)?.[1]?.toUpperCase() ?? null;
 }
 
 /** Still open: no final response yet, or only an auth challenge, which the request is sent again to answer. */
@@ -118,15 +150,23 @@ function finalise(s: CallSummary, m: SipMessage) {
   }
 }
 
-/** Parse a run's message log once per size, so polling a live run doesn't re-read an unchanged file. */
+const scenarioOpens = (log: string) => {
+  const xml = join(dirname(log), FILES.scenario);
+  return existsSync(xml) ? opensWith(readFileSync(xml, 'utf8')) : null;
+};
+
+/**
+ * Parse a run's message log once per size, so polling a live run doesn't re-read an unchanged file.
+ * The scenario beside it says which requests open a call rather than being pings.
+ */
 export function createMessageReader() {
   const cache = new Map<string, { size: number; parsed: Parsed }>();
   return (path: string): Parsed => {
-    if (!existsSync(path)) return { calls: new Map(), order: [] };
+    if (!existsSync(path)) return { calls: new Map(), order: [], pings: 0 };
     const size = statSync(path).size;
     const hit = cache.get(path);
     if (hit && hit.size === size) return hit.parsed;
-    const parsed = group(parseLog(readFileSync(path, 'utf8')));
+    const parsed = group(parseLog(readFileSync(path, 'utf8')), scenarioOpens(path));
     if (cache.size > 20) cache.clear();
     cache.set(path, { size, parsed });
     return parsed;

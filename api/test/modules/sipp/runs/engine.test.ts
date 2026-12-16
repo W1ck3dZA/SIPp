@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildArgs } from '../../../../src/modules/sipp/runs/engine/args.js';
 import {
   createMessageReader,
+  opensWith,
   parseLog,
 } from '../../../../src/modules/sipp/runs/engine/messages.js';
 import { statusOf } from '../../../../src/modules/sipp/runs/engine/process.js';
@@ -44,7 +45,7 @@ describe('SIPp command line', () => {
     expect(real.join(' ')).toContain('-ap s3cret-pass');
   });
 
-  it('answers on the chosen port, without -aa, and for ever when total_calls is 0', () => {
+  it('answers on the chosen port, pings too, and for ever when total_calls is 0', () => {
     const args = buildArgs(
       {
         role: 'uas',
@@ -57,7 +58,7 @@ describe('SIPp command line', () => {
     expect(args).toContain('-t l1');
     expect(args).toContain('-tls_cert /c.pem -tls_key /k.pem');
     expect(args).toContain('-i 10.0.0.9');
-    expect(args).not.toContain('-aa');
+    expect(args).toContain('-aa');
     expect(args).not.toContain('-m ');
   });
 });
@@ -120,6 +121,21 @@ describe('message log', () => {
       message_count: 7,
     });
     expect(first.id).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it('counts out-of-call OPTIONS that SIPp answered as pings, not calls', () => {
+    const { calls, order, pings } = createMessageReader()(join(FIXTURES, 'uas-pings.log'));
+    expect(pings).toBe(2);
+    expect(order).toHaveLength(1);
+    expect(calls.get(order[0]!)!.summary).toMatchObject({ method: 'INVITE', final_code: 200 });
+  });
+
+  it('knows which request a scenario opens by receiving', () => {
+    expect(opensWith('<scenario><recv request="OPTIONS"/><send>x</send></scenario>')).toBe(
+      'OPTIONS',
+    );
+    expect(opensWith('<scenario><send><![CDATA[INVITE]]></send><recv response="200"/>')).toBeNull();
+    expect(opensWith('<scenario><recv request="INVITE" crlf="true"/>')).toBe('INVITE');
   });
 
   it('reads nothing from a run that has not logged yet', () => {

@@ -1,6 +1,6 @@
 # SIPp harness
 
-SIPp with a web portal for building and running SIP test calls from a lab VM. The harness handles both sides of a call: it can place calls to any host (UAC), and it can answer calls on a port (UAS) so a PBX or carrier can call it.
+SIPp with a web portal for building and running SIP test calls from a lab VM. The harness handles both sides of a call: it can place calls to any host (UAC), and it can answer calls on a port (UAS) so a PBX or carrier can call it. An answering run also replies 200 OK to OPTIONS pings (and INFO, NOTIFY and UPDATE) that arrive outside a call, so a PBX can keep the carrier pointing at it marked as up. Those pings are counted on their own and never as calls.
 
 - **Scenarios:** build them as steps (send INVITE, expect 200, play audio, pause, hang up) or write SIPp XML directly. Scenarios built from steps show the XML they produce.
 - **Runs:** pick a scenario, a target or listening port, a rate and a call count. The run page shows live progress, each call with its SIP ladder and full messages, final response codes, why calls failed, SIPp's own output, and the exact command so you can repeat it in a terminal.

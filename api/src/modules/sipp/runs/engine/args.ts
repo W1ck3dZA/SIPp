@@ -103,6 +103,8 @@ export function buildArgs(
   return [
     ...pairs({ '-p': listen, '-m': s.total_calls > 0 ? s.total_calls : undefined }),
     ...['-key', 'caller', 'sipp'],
+    // Answer a PBX's out-of-call OPTIONS pings (and INFO, NOTIFY, UPDATE) with 200, outside the calls.
+    '-aa',
     ...commonArgs(s, ports, o),
   ];
 }
