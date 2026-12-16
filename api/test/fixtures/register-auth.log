@@ -1,0 +1,60 @@
+----------------------------------------------- 2026-12-16T08:48:24.280718+02:00
+UDP message sent [357] bytes:
+
+REGISTER sip:lab.example SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15061;branch=z9hG4bK-904147-1-0
+From: "1001" <sip:1001@lab.example>;tag=904147SIPpTag001
+To: <sip:1001@lab.example>
+Call-ID: 1-904147@127.0.0.1
+CSeq: 1 REGISTER
+Contact: <sip:1001@127.0.0.1:15061;transport=UDP>
+Max-Forwards: 70
+User-Agent: sipp-harness
+Expires: 300
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T08:48:24.280932+02:00
+UDP message received [340] bytes:
+
+SIP/2.0 401 Unauthorized
+Via: SIP/2.0/UDP 127.0.0.1:15061;branch=z9hG4bK-904147-1-0
+From: "1001" <sip:1001@lab.example>;tag=904147SIPpTag001
+To: <sip:1001@lab.example>;tag=904145SIPpTag011
+Call-ID: 1-904147@127.0.0.1
+CSeq: 1 REGISTER
+WWW-Authenticate: Digest realm="lab.example", nonce="n9041451", algorithm=MD5
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T08:48:24.281615+02:00
+UDP message sent [516] bytes:
+
+REGISTER sip:lab.example SIP/2.0
+Via: SIP/2.0/UDP 127.0.0.1:15061;branch=z9hG4bK-904147-1-3
+From: "1001" <sip:1001@lab.example>;tag=904147SIPpTag001
+To: <sip:1001@lab.example>
+Call-ID: 1-904147@127.0.0.1
+CSeq: 2 REGISTER
+Contact: <sip:1001@127.0.0.1:15061;transport=UDP>
+Max-Forwards: 70
+Authorization: Digest username="1001",realm="lab.example",uri="sip:127.0.0.1:5120",nonce="n9041451",response="7c3b2d8c61d52e33b4f7f9f529afa33a",algorithm=MD5
+User-Agent: sipp-harness
+Expires: 300
+Content-Length: 0
+
+
+----------------------------------------------- 2026-12-16T08:48:24.283301+02:00
+UDP message received [301] bytes:
+
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 127.0.0.1:15061;branch=z9hG4bK-904147-1-3
+From: "1001" <sip:1001@lab.example>;tag=904147SIPpTag001
+To: <sip:1001@lab.example>;tag=904145SIPpTag011
+Call-ID: 1-904147@127.0.0.1
+CSeq: 2 REGISTER
+Contact: <sip:1001@127.0.0.1:5120>
+Expires: 300
+Content-Length: 0
+
+
