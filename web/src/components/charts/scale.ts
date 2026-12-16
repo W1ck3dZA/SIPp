@@ -19,3 +19,7 @@ export const clock = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export const PAD = { top: 10, right: 12, bottom: 26, left: 40 };
+
+/** Room on the left for the widest y label (11px text, about 6.5px a character), never less than PAD.left. */
+export const padLeft = (labels: string[]) =>
+  Math.max(PAD.left, Math.ceil(Math.max(0, ...labels.map((l) => l.length)) * 6.5) + 14);

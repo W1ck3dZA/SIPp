@@ -9,32 +9,35 @@ type Props = {
   x: (v: number) => number;
   xTicks: number[];
   xFormat: (v: number) => string;
+  /** Left edge of the plot; defaults to PAD.left. */
+  left?: number;
 };
 
 /** Labels near either edge line up with it, so none sticks out of the card. */
-const anchor = (at: number, width: number) =>
-  at < PAD.left + 20 ? 'start' : at > width - PAD.right - 20 ? 'end' : 'middle';
+const anchor = (at: number, width: number, left: number) =>
+  at < left + 20 ? 'start' : at > width - PAD.right - 20 ? 'end' : 'middle';
 
 /** Hairline gridlines with their values, the baseline one step darker, and the x labels below. */
-export function Axes({ width, height, y, yTicks, yFormat, x, xTicks, xFormat }: Props) {
+export function Axes(props: Props) {
+  const { width, height, y, yTicks, yFormat, x, xTicks, xFormat, left = PAD.left } = props;
   return (
     <g aria-hidden="true">
       {yTicks.map((t, i) => (
         <g key={t}>
           <line
             className={i === 0 ? 'ch-axis' : 'ch-grid'}
-            x1={PAD.left}
+            x1={left}
             x2={width - PAD.right}
             y1={y(t)}
             y2={y(t)}
           />
-          <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end">
+          <text x={left - 8} y={y(t)} dy="0.32em" textAnchor="end">
             {yFormat(t)}
           </text>
         </g>
       ))}
       {xTicks.map((t) => (
-        <text key={t} x={x(t)} y={height - 8} textAnchor={anchor(x(t), width)}>
+        <text key={t} x={x(t)} y={height - 8} textAnchor={anchor(x(t), width, left)}>
           {xFormat(t)}
         </text>
       ))}

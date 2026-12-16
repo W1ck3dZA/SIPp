@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Axes, stepKey } from './Axes';
-import { linear, PAD, ticks } from './scale';
+import { linear, PAD, padLeft, ticks } from './scale';
 import { Tip } from './Tip';
 import { useWidth } from './useWidth';
 
@@ -35,14 +35,13 @@ export function LineChart({ label, series, format, xLabel, height = 180 }: Props
     ...series.flatMap((s) => s.values.filter((v): v is number => v !== null)),
   );
   const yTicks = ticks(max || 1);
-  const x = linear(0, Math.max(n - 1, 1), PAD.left, width - PAD.right);
+  const left = padLeft(yTicks.map(format));
+  const x = linear(0, Math.max(n - 1, 1), left, width - PAD.right);
   const y = linear(0, yTicks.at(-1)!, height - PAD.bottom, PAD.top);
   const xTicks = ticks(n - 1, Math.max(2, Math.floor(width / 120))).filter((t) => t <= n - 1);
   const snap = (e: PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    const i = Math.round(
-      ((e.clientX - box.left - PAD.left) / (width - PAD.left - PAD.right)) * (n - 1),
-    );
+    const i = Math.round(((e.clientX - box.left - left) / (width - left - PAD.right)) * (n - 1));
     setAt(Math.min(n - 1, Math.max(0, i)));
   };
   const key = (e: KeyboardEvent) => stepKey(e.key, n, setAt) && e.preventDefault();
@@ -68,6 +67,7 @@ export function LineChart({ label, series, format, xLabel, height = 180 }: Props
           x={x}
           xTicks={xTicks}
           xFormat={xLabel}
+          left={left}
         />
         {at !== null && (
           <line className="ch-cross" x1={x(at)} x2={x(at)} y1={PAD.top} y2={height - PAD.bottom} />
