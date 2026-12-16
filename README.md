@@ -21,6 +21,8 @@ docker compose up -d --build
 
 Then open `http://<vm>:3000` and sign in as the admin from `.env`. Change that password under My account.
 
+On a VM with a public address, keep the API off the internet: set `SIPP_API_HOST=127.0.0.1` in `.env` and put a reverse proxy with TLS in front (Caddy: `<hostname> { reverse_proxy 127.0.0.1:3000 { flush_interval -1 } }`, so live run updates arrive at once). Firewall SIPp's control ports (UDP from 8900): they accept commands such as quit.
+
 The container uses **host networking**. SIPp has to send and receive SIP and RTP on the VM's own address, on ports chosen for each run, and write that address into Via, Contact and SDP. Behind a Docker bridge it would be hidden by NAT. Because of this, the service joins no Docker network, which is an intended exception to our usual `local-bridge` rule.
 
 Ports used on the VM:
